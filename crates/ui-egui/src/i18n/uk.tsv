@@ -2562,3 +2562,10 @@ animation effects	Off	Вимкнено
 # Date picker: Today button (#4274) (AI-assisted, not separately native-reviewed)
 	Today	Сьогодні
 @plural	{n} reply|{n} replies	{n} відповідь|{n} відповіді|{n} відповідей
+	Floating navigation bar	Плаваюча панель навігації
+	Show floating bar	Показати плаваючу панель
+	Hide floating bar	Сховати плаваючу панель
+	Drag to move. Double-click to put it back.	Перетягніть, щоб перемістити. Двічі клацніть, щоб повернути на місце.
+	Smaller floating bar	Зменшити плаваючу панель
+	Larger floating bar	Збільшити плаваючу панель
+	Switch between horizontal and vertical	Перемкнути горизонтальне та вертикальне розташування

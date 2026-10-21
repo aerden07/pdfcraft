@@ -2801,3 +2801,10 @@ theme	Appearance	Išvaizda
 # Date picker: Today button (#4274) (AI-assisted, not separately native-reviewed)
 	Today	Šiandien
 @plural	{n} reply|{n} replies	{n} atsakymas|{n} atsakymai|{n} atsakymų
+	Floating navigation bar	Slankioji naršymo juosta
+	Show floating bar	Rodyti slankiąją juostą
+	Hide floating bar	Slėpti slankiąją juostą
+	Drag to move. Double-click to put it back.	Vilkite, kad perkeltumėte. Dukart spustelėkite, kad grąžintumėte į vietą.
+	Smaller floating bar	Sumažinti slankiąją juostą
+	Larger floating bar	Padidinti slankiąją juostą
+	Switch between horizontal and vertical	Perjungti tarp horizontalios ir vertikalios

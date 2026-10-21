@@ -2816,3 +2816,10 @@ certificate	Version	الإصدار
 # Date picker: Today button (#4274) (AI-assisted, not separately native-reviewed)
 	Today	اليوم
 @plural	{n} reply|{n} replies	{n} رد|{n} رد|{n} ردّان|{n} ردود|{n} ردًا|{n} رد
+	Floating navigation bar	شريط التنقل العائم
+	Show floating bar	إظهار الشريط العائم
+	Hide floating bar	إخفاء الشريط العائم
+	Drag to move. Double-click to put it back.	اسحب للنقل. انقر نقرًا مزدوجًا لإعادته إلى مكانه.
+	Smaller floating bar	تصغير الشريط العائم
+	Larger floating bar	تكبير الشريط العائم
+	Switch between horizontal and vertical	التبديل بين الأفقي والعمودي

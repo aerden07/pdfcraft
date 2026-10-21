@@ -2807,3 +2807,10 @@ key	Space	Space
 # AI-assisted additions for restoring the last view (#1767) (2026-10-16); not reviewed by a native speaker.
 	Restore the last view (page, zoom and page display) when a document is opened again	Khôi phục chế độ xem gần nhất (trang, thu phóng và hiển thị trang) khi mở lại tài liệu
 @plural	{n} reply|{n} replies	{n} câu trả lời
+	Floating navigation bar	Thanh điều hướng nổi
+	Show floating bar	Hiện thanh nổi
+	Hide floating bar	Ẩn thanh nổi
+	Drag to move. Double-click to put it back.	Kéo để di chuyển. Nhấp đúp để đưa về chỗ cũ.
+	Smaller floating bar	Thu nhỏ thanh nổi
+	Larger floating bar	Phóng to thanh nổi
+	Switch between horizontal and vertical	Chuyển giữa ngang và dọc

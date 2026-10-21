@@ -2863,3 +2863,10 @@ theme	Appearance	Aspecto
 # Date picker: Today button (#4274) (AI-assisted, not separately native-reviewed)
 	Today	Hoy
 @plural	{n} reply|{n} replies	{n} respuesta|{n} respuestas
+	Floating navigation bar	Barra de navegación flotante
+	Show floating bar	Mostrar barra flotante
+	Hide floating bar	Ocultar barra flotante
+	Drag to move. Double-click to put it back.	Arrastre para mover. Haga doble clic para devolverla a su sitio.
+	Smaller floating bar	Reducir barra flotante
+	Larger floating bar	Ampliar barra flotante
+	Switch between horizontal and vertical	Cambiar entre horizontal y vertical

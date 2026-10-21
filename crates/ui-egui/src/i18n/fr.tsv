@@ -2806,3 +2806,10 @@ certificate	Version	Version
 # Date picker: Today button (#4274) (AI-assisted, not separately native-reviewed)
 	Today	Aujourd'hui
 @plural	{n} reply|{n} replies	{n} réponse|{n} réponses
+	Floating navigation bar	Barre de navigation flottante
+	Show floating bar	Afficher la barre flottante
+	Hide floating bar	Masquer la barre flottante
+	Drag to move. Double-click to put it back.	Faites glisser pour déplacer. Double-cliquez pour la remettre en place.
+	Smaller floating bar	Réduire la barre flottante
+	Larger floating bar	Agrandir la barre flottante
+	Switch between horizontal and vertical	Basculer entre horizontal et vertical

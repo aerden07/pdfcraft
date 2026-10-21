@@ -2847,3 +2847,10 @@ certificate	Version	Verze
 # Date picker: Today button (#4274) (AI-assisted, not separately native-reviewed)
 	Today	Dnes
 @plural	{n} reply|{n} replies	{n} odpověď|{n} odpovědi|{n} odpovědí
+	Floating navigation bar	Plovoucí navigační panel
+	Show floating bar	Zobrazit plovoucí panel
+	Hide floating bar	Skrýt plovoucí panel
+	Drag to move. Double-click to put it back.	Přetažením přesunete. Dvojklikem vrátíte zpět.
+	Smaller floating bar	Zmenšit plovoucí panel
+	Larger floating bar	Zvětšit plovoucí panel
+	Switch between horizontal and vertical	Přepnout mezi vodorovným a svislým

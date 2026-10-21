@@ -2490,3 +2490,10 @@ animation effects	Off	關
 # Date picker: Today button (#4274) (AI-assisted, not separately native-reviewed)
 	Today	今天
 @plural	{n} reply|{n} replies	{n} 則回覆
+	Floating navigation bar	浮動導覽列
+	Show floating bar	顯示浮動列
+	Hide floating bar	隱藏浮動列
+	Drag to move. Double-click to put it back.	拖曳以移動。按兩下可放回原位。
+	Smaller floating bar	縮小浮動列
+	Larger floating bar	放大浮動列
+	Switch between horizontal and vertical	在水平與垂直之間切換

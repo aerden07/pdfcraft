@@ -2540,3 +2540,10 @@ animation effects	Off	オフ
 # Date picker: Today button (#4274) (AI-assisted, not separately native-reviewed)
 	Today	今日
 @plural	{n} reply|{n} replies	{n} 件の返信
+	Floating navigation bar	フローティングナビゲーションバー
+	Show floating bar	フローティングバーを表示
+	Hide floating bar	フローティングバーを隠す
+	Drag to move. Double-click to put it back.	ドラッグで移動。ダブルクリックで元の位置に戻します。
+	Smaller floating bar	フローティングバーを小さく
+	Larger floating bar	フローティングバーを大きく
+	Switch between horizontal and vertical	横向きと縦向きを切り替え

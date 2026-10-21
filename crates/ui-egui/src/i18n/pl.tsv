@@ -2636,3 +2636,10 @@ animation effects	Off	Wyłączone
 # Date picker: Today button (#4274) (AI-assisted, not separately native-reviewed)
 	Today	Dzisiaj
 @plural	{n} reply|{n} replies	{n} odpowiedź|{n} odpowiedzi|{n} odpowiedzi
+	Floating navigation bar	Pływający pasek nawigacji
+	Show floating bar	Pokaż pływający pasek
+	Hide floating bar	Ukryj pływający pasek
+	Drag to move. Double-click to put it back.	Przeciągnij, aby przenieść. Kliknij dwukrotnie, aby przywrócić.
+	Smaller floating bar	Zmniejsz pływający pasek
+	Larger floating bar	Powiększ pływający pasek
+	Switch between horizontal and vertical	Przełącz między poziomym a pionowym

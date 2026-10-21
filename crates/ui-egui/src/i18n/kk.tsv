@@ -2538,3 +2538,10 @@ animation effects	Off	Өшірулі
 # Date picker: Today button (#4274) (AI-assisted, not separately native-reviewed)
 	Today	Бүгін
 @plural	{n} reply|{n} replies	{n} жауап|{n} жауап
+	Floating navigation bar	Қалқымалы навигация тақтасы
+	Show floating bar	Қалқымалы тақтаны көрсету
+	Hide floating bar	Қалқымалы тақтаны жасыру
+	Drag to move. Double-click to put it back.	Жылжыту үшін сүйреңіз. Орнына қайтару үшін екі рет басыңыз.
+	Smaller floating bar	Қалқымалы тақтаны кішірейту
+	Larger floating bar	Қалқымалы тақтаны үлкейту
+	Switch between horizontal and vertical	Көлденең және тік арасында ауыстыру

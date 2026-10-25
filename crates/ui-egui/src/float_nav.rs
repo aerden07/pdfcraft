@@ -21,7 +21,7 @@ const MARGIN: f32 = 8.0;
 const BOTTOM_GAP: f32 = 16.0;
 
 /// How large the bar's buttons are drawn.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum BarSize {
     Small,
@@ -121,7 +121,7 @@ enum Action {
     ToggleFit,
     Page(bool),
     ToggleContinuous,
-    Rotate,
+    Rotate(bool),
     Size(BarSize),
     ToggleVertical,
     Collapse(bool),
@@ -135,12 +135,20 @@ fn apply(action: Action, view: &mut DocView, nav: &mut FloatNav) {
         Action::ToggleFit => view.set_fit(if view.fit == Fit::Width { Fit::Page } else { Fit::Width }),
         Action::Page(forward) => view.step_page(forward),
         Action::ToggleContinuous => view.set_continuous(!view.continuous()),
-        Action::Rotate => view.rotate_view(true),
+        Action::Rotate(clockwise) => view.rotate_view(clockwise),
         Action::Size(size) => nav.size = size,
         Action::ToggleVertical => nav.vertical = !nav.vertical,
         Action::Collapse(collapsed) => nav.collapsed = collapsed,
         Action::MoveTo(offset) => nav.offset = offset,
     }
+}
+
+/// The bar's egui area. Each look (orientation, size, folded) is an area of its own: egui keeps an
+/// area's size from frame to frame, so one area flipped from horizontal to vertical kept the old
+/// width and grew to the new height too (a large empty panel) until something made it shrink.
+/// And each document has its own, so the two halves of a split view each draw a bar.
+pub fn area_id(nav: &FloatNav, doc: pdfcraft_engine::DocId) -> egui::Id {
+    egui::Id::new("float-nav").with((nav.vertical, nav.size, nav.collapsed, doc))
 }
 
 /// Draw the bar over `area` for the view of tab `index`, and apply what it was asked to do.
@@ -153,14 +161,15 @@ pub fn show(app: &mut crate::PdfCraftApp, index: usize, area: Rect, ui: &mut egu
     let Some(view) = app.views.get_mut(index) else { return };
     let t = Tokens::get(ui.ctx());
     // The bar's size from the last frame places it this frame (its first frame guesses).
-    let size_id = egui::Id::new("float-nav").with("size");
+    let area_id = area_id(&nav, view.id);
+    let size_id = area_id.with("size");
     let guess = Vec2::splat(nav.size.button() + 12.0);
     let last = ui.ctx().data(|d| d.get_temp::<Vec2>(size_id)).unwrap_or(guess);
     let pos = place(area, last, nav.offset);
     let mut actions: Vec<Action> = Vec::new();
     let shadow = egui::Shadow { offset: [0, 4], blur: 16, spread: 0, color: Color32::from_black_alpha(if t.dark() { 100 } else { 28 }) };
 
-    let shown = egui::Area::new(egui::Id::new("float-nav")).order(egui::Order::Middle).fixed_pos(pos).show(ui.ctx(), |ui| {
+    let shown = egui::Area::new(area_id).order(egui::Order::Middle).fixed_pos(pos).show(ui.ctx(), |ui| {
         let b = nav.size.button();
         if nav.collapsed {
             egui::Frame::NONE
@@ -219,7 +228,7 @@ fn bar_contents(ui: &mut egui::Ui, view: &DocView, nav: &FloatNav, pages: usize,
         if resp.hovered() {
             ui.painter().rect_filled(rect, t.radius, t.field);
         }
-        ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, text, theme::medium(nav.size.text()), t.text_muted);
+        ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, text, egui::FontId::proportional(nav.size.text()), t.text_muted);
         resp.on_hover_text(tip.to_string())
     };
 
@@ -272,7 +281,12 @@ fn bar_contents(ui: &mut egui::Ui, view: &DocView, nav: &FloatNav, pages: usize,
     }
     let tip = crate::commands::key_tip(ui.ctx(), tl!("Rotate view clockwise ({key})"), crate::commands::ROTATE_CW);
     if icons::button(ui, "rotate-cw", b, false, &tip).clicked() {
-        actions.push(Action::Rotate);
+        actions.push(Action::Rotate(true));
+    }
+    // The catalogs already say this label; the shortcut is added as the rail adds its own.
+    let tip = format!("{} ({})", tl!("Rotate view counterclockwise"), crate::commands::shortcut_label(ui.ctx(), crate::commands::ROTATE_CCW));
+    if icons::button(ui, "rotate-ccw", b, false, &tip).clicked() {
+        actions.push(Action::Rotate(false));
     }
     separator(ui);
 

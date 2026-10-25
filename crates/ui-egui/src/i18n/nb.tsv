@@ -2716,3 +2716,18 @@ key	Space	Mellomrom
 # AI-assisted additions for restoring the last view (#1767) (2026-10-22); not reviewed by a native speaker.
 	Restore the last view (page, zoom and page display) when a document is opened again	Gjenopprett den siste visningen (side, zoom og sidevisning) når et dokument åpnes igjen
 @plural	{n} reply|{n} replies	{n} svar|{n} svar
+	Floating navigation bar	Flytende navigasjonslinje
+	Show floating bar	Vis flytende linje
+	Hide floating bar	Skjul flytende linje
+	Drag to move. Double-click to put it back.	Dra for å flytte. Dobbeltklikk for å sette den tilbake.
+	Smaller floating bar	Mindre flytende linje
+	Larger floating bar	Større flytende linje
+	Switch between horizontal and vertical	Bytt mellom vannrett og loddrett
+	Close Split View	Lukk delt visning
+	Split View with Next Tab	Del med neste fane
+	Split View with Current Tab	Del med gjeldende fane
+	Move to New Window	Flytt til nytt vindu
+	Split view	Delt visning
+	Release to move to a new window	Slipp for å flytte til et nytt vindu
+	Save the document before moving it to a new window.	Lagre dokumentet før du flytter det til et nytt vindu.
+	Couldn't open a new window: {error}	Kunne ikke åpne et nytt vindu: {error}

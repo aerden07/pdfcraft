@@ -2854,3 +2854,11 @@ certificate	Version	Verze
 	Smaller floating bar	Zmenšit plovoucí panel
 	Larger floating bar	Zvětšit plovoucí panel
 	Switch between horizontal and vertical	Přepnout mezi vodorovným a svislým
+	Close Split View	Zavřít rozdělené zobrazení
+	Split View with Next Tab	Rozdělit s další kartou
+	Split View with Current Tab	Rozdělit s aktuální kartou
+	Move to New Window	Přesunout do nového okna
+	Split view	Rozdělené zobrazení
+	Release to move to a new window	Uvolněním přesunete do nového okna
+	Save the document before moving it to a new window.	Před přesunutím do nového okna dokument uložte.
+	Couldn't open a new window: {error}	Nové okno nelze otevřít: {error}

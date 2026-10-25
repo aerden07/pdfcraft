@@ -630,6 +630,11 @@ pub struct DocView {
     pub(crate) last_scroll: Vec2,
     /// Side-by-side compare: scroll to here this frame, following the other half.
     pub(crate) sync_scroll: Option<Vec2>,
+    /// How far a pan carried the pages past the ends of the scroll range, in points: a page
+    /// smaller than the window, or one already scrolled to its edge, still follows the Hand and
+    /// the middle button ([`pan_overflow`]). Zero is the layout's own placement; a new zoom mode,
+    /// layout or rotation puts the pages back there.
+    pub(crate) pan: Vec2,
     /// The page widget's id, by which the Hand tool finds its drag before the pages are laid out.
     page_widget: Option<egui::Id>,
     pan_hold_until: f64,
@@ -843,6 +848,7 @@ impl DocView {
             sharp_hold_until: 0.0,
             last_scroll: Vec2::ZERO,
             sync_scroll: None,
+            pan: Vec2::ZERO,
             page_widget: None,
             pan_hold_until: 0.0,
             slow_pages: HashSet::new(),
@@ -1567,6 +1573,7 @@ impl DocView {
     /// Rotate the view 90° clockwise or counter-clockwise (View ▸ Rotate View, ⇧⌘+ / ⇧⌘−).
     pub fn rotate_view(&mut self, clockwise: bool) {
         self.rotation = (self.rotation + if clockwise { 90 } else { 270 }) % 360;
+        self.pan = Vec2::ZERO;
         self.goto = Some((self.current, 0.0));
         self.reset_coarse_state();
     }
@@ -1574,6 +1581,7 @@ impl DocView {
     /// Switch the zoom mode, keeping the current page in view.
     pub fn set_fit(&mut self, fit: Fit) {
         self.fit = fit;
+        self.pan = Vec2::ZERO;
         self.goto = Some((self.current, 0.0));
         self.reset_coarse_state();
     }
@@ -1628,6 +1636,7 @@ impl DocView {
             return;
         }
         self.layout = layout;
+        self.pan = Vec2::ZERO;
         self.goto = Some((self.current, 0.0));
         self.reset_coarse_state();
     }
@@ -1667,6 +1676,7 @@ impl DocView {
     pub fn set_continuous(&mut self, continuous: bool) {
         if self.continuous != continuous {
             self.continuous = continuous;
+            self.pan = Vec2::ZERO;
             // Select All of the document belongs to continuous scrolling.
             self.all_text = false;
             self.goto = Some((self.current, 0.0));
@@ -2385,6 +2395,46 @@ fn annotation_hover_text(a: &pdfcraft_render::Annotation) -> Option<String> {
 /// The scroll offset that puts `point` (content coordinates) at `rel` in the viewport, kept within
 /// the content as egui keeps it. egui clamps only after drawing, so an offset past the end showed
 /// the page misplaced for a frame and then jumped (zooming out beside a page that fits).
+/// Points of the pages a pan always leaves in the viewport, on each axis.
+const PAN_KEEP: f32 = 48.0;
+
+/// A pan by `moved` (the pointer's movement, which the pages follow) from scroll offset `scroll`
+/// and pan `pan`: the scroll offset takes what its range `0..=max` allows and the rest carries the
+/// pages past it, so a page smaller than the window, or one scrolled to its edge, still moves
+/// (#: pan at any zoom). Returns the new (scroll, pan). `pages` is the pages' bounding box in
+/// content coordinates and `viewport` the window's size; see [`clamp_pan`]. Total: non-finite
+/// input leaves the scroll offset clamped and the pan at zero.
+fn pan_overflow(scroll: Vec2, pan: Vec2, moved: Vec2, max: Vec2, pages: Option<Rect>, viewport: Vec2) -> (Vec2, Vec2) {
+    let max = if max.is_finite() { max.max(Vec2::ZERO) } else { Vec2::ZERO };
+    let wanted = scroll - pan - moved;
+    if !wanted.is_finite() {
+        let scroll = if scroll.is_finite() { scroll.clamp(Vec2::ZERO, max) } else { Vec2::ZERO };
+        return (scroll, Vec2::ZERO);
+    }
+    let taken = wanted.clamp(Vec2::ZERO, max);
+    (taken, clamp_pan(taken - wanted, taken, pages, viewport))
+}
+
+/// `pan` limited so at least [`PAN_KEEP`] points of `pages` (content coordinates, drawn at
+/// scroll offset `scroll`) stay in a viewport of size `viewport` on each axis. The layout's own
+/// placement (zero) is always allowed, however far the pages reach. Non-finite input gives zero.
+fn clamp_pan(pan: Vec2, scroll: Vec2, pages: Option<Rect>, viewport: Vec2) -> Vec2 {
+    let Some(pages) = pages.filter(|r| r.is_finite()) else { return Vec2::ZERO };
+    if !(pan.is_finite() && scroll.is_finite() && viewport.is_finite()) {
+        return Vec2::ZERO;
+    }
+    // The pages' edges in the viewport before the pan.
+    let (lo_edge, hi_edge) = (pages.min - scroll, pages.max - scroll);
+    let axis = |pan: f32, lo_edge: f32, hi_edge: f32, size: f32| {
+        // The far edge may come to PAN_KEEP from the window's near edge, and the near edge to
+        // PAN_KEEP from its far edge. Widened to take in zero, so the range is never empty.
+        let lo = (PAN_KEEP - hi_edge).min(0.0);
+        let hi = (size - PAN_KEEP - lo_edge).max(0.0);
+        pan.clamp(lo, hi)
+    };
+    vec2(axis(pan.x, lo_edge.x, hi_edge.x, viewport.x), axis(pan.y, lo_edge.y, hi_edge.y, viewport.y))
+}
+
 fn anchored_scroll(point: Pos2, rel: Vec2, content: Vec2, viewport: Vec2) -> Vec2 {
     let max = vec2((content.x - viewport.x).max(0.0), (content.y - viewport.y).max(0.0));
     vec2((point.x - rel.x).clamp(0.0, max.x), (point.y - rel.y).clamp(0.0, max.y))
@@ -2855,7 +2905,7 @@ pub fn document_area(app: &mut PdfCraftApp, index: usize, ui: &mut egui::Ui) {
         }
     }
     view.viewport_screen = avail;
-    let auto_delta = if unobstructed {
+    let mut auto_delta = if unobstructed {
         view.auto_scroll.update(ui, avail, false)
     } else {
         view.auto_scroll.cancel();
@@ -3053,6 +3103,7 @@ pub fn document_area(app: &mut PdfCraftApp, index: usize, ui: &mut egui::Ui) {
     // page only after that frame was drawn, a frame behind. The frame egui tells the drag from a
     // click, the page catches up with all the pointer has moved since the press. A jump asked for
     // below still wins.
+    let mut pan_by = None;
     if app.quick_tool == QuickTool::Hand
         && !middle_gesture
         && let Some(id) = view.page_widget.filter(|id| ui.ctx().is_being_dragged(*id))
@@ -3062,10 +3113,26 @@ pub fn document_area(app: &mut PdfCraftApp, index: usize, ui: &mut egui::Ui) {
         } else {
             ui.input(|i| i.pointer.delta())
         };
-        // Within the content, as egui keeps it: past an end the page would show there for a
-        // frame and spring back. `max` is never NaN or below zero, so the clamp can't panic.
-        let max = vec2((content_w - avail.width()).max(0.0), (content_h - avail.height()).max(0.0));
-        scroll = scroll.scroll_offset((view.last_scroll - moved).clamp(Vec2::ZERO, max));
+        pan_by = Some(moved);
+    }
+    // Middle-button pan (held, on Windows and macOS) goes the same way, so it too carries on past
+    // the ends of the scroll range instead of stopping there.
+    if view.auto_scroll.panning() && auto_delta != Vec2::ZERO && auto_delta.is_finite() {
+        pan_by = Some(pan_by.unwrap_or(Vec2::ZERO) + auto_delta);
+        auto_delta = Vec2::ZERO;
+    }
+    // The scroll offset takes what its range allows (within the content, as egui keeps it: past
+    // an end the page would show there for a frame and spring back); the rest moves the pages
+    // past it. `max` is never NaN or below zero.
+    let pan_max = vec2((content_w - avail.width()).max(0.0), (content_h - avail.height()).max(0.0));
+    let pan_pages = visible_pages.iter().filter_map(|&i| rects.get(i)).copied().reduce(Rect::union).map(|r| r.translate(vec2(0.0, -y_shift)));
+    if let Some(moved) = pan_by {
+        let (offset, pan) = pan_overflow(view.last_scroll, view.pan, moved, pan_max, pan_pages, avail.size());
+        view.pan = pan;
+        scroll = scroll.scroll_offset(offset);
+    } else if view.pan != Vec2::ZERO {
+        // A smaller window or a page turn: keep the pages in reach.
+        view.pan = clamp_pan(view.pan, view.last_scroll, pan_pages, avail.size());
     }
     if let Some(v) = view.sync_scroll.take() {
         scroll = scroll.scroll_offset(v);
@@ -3073,7 +3140,13 @@ pub fn document_area(app: &mut PdfCraftApp, index: usize, ui: &mut egui::Ui) {
     if let Some((page, fx, fy, rel)) = view.zoom_anchor.take() {
         let r = rects[page.min(rects.len() - 1)];
         let point = pos2(r.left() + fx * r.width(), r.top() - y_shift + fy * r.height());
-        scroll = scroll.scroll_offset(anchored_scroll(point, rel, vec2(content_w, content_h), avail.size()));
+        let offset = anchored_scroll(point, rel, vec2(content_w, content_h), avail.size());
+        if view.pan != Vec2::ZERO {
+            // Panned past the scroll range: the pan keeps the point under the pointer where the
+            // offset can't (a page smaller than the window stays where it was put).
+            view.pan = clamp_pan(offset - (point.to_vec2() - rel), offset, pan_pages, avail.size());
+        }
+        scroll = scroll.scroll_offset(offset);
     } else if let Some((page, frac)) = view.goto.take() {
         let page = page.min(rects.len() - 1);
         let r = rects[page];
@@ -3203,6 +3276,7 @@ pub fn document_area(app: &mut PdfCraftApp, index: usize, ui: &mut egui::Ui) {
             scroll = scroll.vertical_scroll_offset((r.top() - y_shift + fy * r.height() - rel.y).clamp(0.0, max_y));
         }
     }
+    let pan = view.pan;
     let selection_wheel = view.selection_drag && navigation_enabled && unobstructed && !single_paging && ui.rect_contains_pointer(avail);
     let out = page_scroll(ui, scroll, egui::Id::new(("page-view-scope", view.id)), |ui, viewport| {
         // egui's drag responses accept every pointer button. Keep a wheel gesture from also
@@ -3237,7 +3311,8 @@ pub fn document_area(app: &mut PdfCraftApp, index: usize, ui: &mut egui::Ui) {
                 ui.ctx().set_cursor_icon(egui::CursorIcon::Grab);
             }
         }
-        let origin = resp_rect.min - vec2(0.0, y_shift);
+        // A pan past the ends of the scroll range moves everything on the pages with them.
+        let origin = resp_rect.min - vec2(0.0, y_shift) + pan;
         let painter = ui.painter();
         let visible = viewport.translate(resp_rect.min.to_vec2());
         let mut wanted = Vec::new();
@@ -4519,8 +4594,11 @@ pub fn document_area(app: &mut PdfCraftApp, index: usize, ui: &mut egui::Ui) {
     }
     // Read mode hides the tools (#2646), and full screen is the page and nothing else (#1459);
     // the quick tools come back with the window.
-    if app.mode != crate::Mode::Read && !app.full_screen {
-        quick_bar(app, avail, ui);
+    if app.mode != crate::Mode::Read
+        && !app.full_screen
+        && let Some(doc) = app.views.get(index).map(|v| v.id)
+    {
+        quick_bar(app, doc, avail, ui);
     }
     // Navigation stays in every mode: Read mode and full screen hide the rail it stands in for.
     crate::float_nav::show(app, index, avail, ui);
@@ -5113,10 +5191,11 @@ fn notice_bar(ui: &mut egui::Ui, t: &Tokens, icon: &str, icon_color: Color32, te
 }
 
 /// The floating quick-action bar at the left edge of the document area.
-fn quick_bar(app: &mut PdfCraftApp, area: Rect, ui: &mut egui::Ui) {
+/// Each document has its own (`doc`), so both halves of a side-by-side view draw one.
+fn quick_bar(app: &mut PdfCraftApp, doc: DocId, area: Rect, ui: &mut egui::Ui) {
     let t = Tokens::get(ui.ctx());
     let pos = area.left_top() + vec2(14.0, 14.0);
-    egui::Area::new(egui::Id::new("quick-bar")).order(egui::Order::Middle).fixed_pos(pos).show(ui.ctx(), |ui| {
+    egui::Area::new(egui::Id::new("quick-bar").with(doc)).order(egui::Order::Middle).fixed_pos(pos).show(ui.ctx(), |ui| {
         egui::Frame::NONE
             .fill(t.card)
             .stroke(Stroke::new(1.0, t.border))
@@ -5849,6 +5928,59 @@ mod tests {
     }
 
     use super::*;
+
+    /// The pan: the scroll offset takes what its range allows, the rest moves the pages, and a
+    /// drag back undoes the pan before it scrolls.
+    #[test]
+    fn a_pan_overflows_the_scroll_range_and_comes_back() {
+        let pages = Some(Rect::from_min_size(pos2(100.0, 20.0), vec2(300.0, 400.0)));
+        let viewport = vec2(1000.0, 800.0);
+        // Nothing to scroll (the page fits): all of the drag is pan.
+        let (scroll, pan) = pan_overflow(Vec2::ZERO, Vec2::ZERO, vec2(200.0, -50.0), Vec2::ZERO, pages, viewport);
+        assert_eq!((scroll, pan), (Vec2::ZERO, vec2(200.0, -50.0)));
+        // Zoomed in, scrolled 30 from the left: 30 of a 100-point drag right scrolls, 70 pans.
+        let (scroll, pan) = pan_overflow(vec2(30.0, 0.0), Vec2::ZERO, vec2(100.0, 0.0), vec2(500.0, 0.0), pages, viewport);
+        assert_eq!((scroll, pan), (Vec2::ZERO, vec2(70.0, 0.0)));
+        // Back the other way: the pan goes first, then the scroll offset moves.
+        let (scroll, pan) = pan_overflow(scroll, pan, vec2(-100.0, 0.0), vec2(500.0, 0.0), pages, viewport);
+        assert_eq!((scroll, pan), (vec2(30.0, 0.0), Vec2::ZERO));
+    }
+
+    /// However far the pages are dragged, PAN_KEEP points of them stay in the window, and the
+    /// layout's own place (zero pan) is always allowed.
+    #[test]
+    fn a_pan_keeps_the_pages_in_reach() {
+        let pages = Some(Rect::from_min_size(pos2(100.0, 20.0), vec2(300.0, 400.0)));
+        let viewport = vec2(1000.0, 800.0);
+        let (_, pan) = pan_overflow(Vec2::ZERO, Vec2::ZERO, vec2(1.0e6, 1.0e6), Vec2::ZERO, pages, viewport);
+        assert_eq!(pan, vec2(1000.0 - PAN_KEEP - 100.0, 800.0 - PAN_KEEP - 20.0), "left edge PAN_KEEP from the right");
+        let (_, pan) = pan_overflow(Vec2::ZERO, Vec2::ZERO, vec2(-1.0e6, -1.0e6), Vec2::ZERO, pages, viewport);
+        assert_eq!(pan, vec2(PAN_KEEP - 400.0, PAN_KEEP - 420.0), "right edge PAN_KEEP from the left");
+        // A page far wider than the window, at the layout's place, keeps its zero pan.
+        let wide = Some(Rect::from_min_size(Pos2::ZERO, vec2(5000.0, 5000.0)));
+        assert_eq!(clamp_pan(Vec2::ZERO, vec2(2000.0, 2000.0), wide, viewport), Vec2::ZERO);
+    }
+
+    /// Nonsense numbers never give a non-finite scroll offset or pan.
+    #[test]
+    fn a_pan_is_total() {
+        let pages = Some(Rect::from_min_size(Pos2::ZERO, vec2(300.0, 400.0)));
+        let bad = [f32::NAN, f32::INFINITY, f32::NEG_INFINITY];
+        for b in bad {
+            for (scroll, pan, moved, max) in [
+                (vec2(b, 0.0), Vec2::ZERO, Vec2::ZERO, Vec2::ZERO),
+                (Vec2::ZERO, vec2(0.0, b), Vec2::ZERO, Vec2::ZERO),
+                (Vec2::ZERO, Vec2::ZERO, vec2(b, b), Vec2::ZERO),
+                (Vec2::ZERO, Vec2::ZERO, vec2(10.0, 10.0), vec2(b, b)),
+            ] {
+                let (s, p) = pan_overflow(scroll, pan, moved, max, pages, vec2(800.0, 600.0));
+                assert!(s.is_finite() && p.is_finite(), "{scroll:?} {pan:?} {moved:?} {max:?} → {s:?} {p:?}");
+            }
+            assert_eq!(clamp_pan(vec2(5.0, 5.0), Vec2::ZERO, pages, vec2(b, 600.0)), Vec2::ZERO);
+            assert_eq!(clamp_pan(vec2(5.0, 5.0), Vec2::ZERO, Some(Rect::from_min_size(Pos2::ZERO, vec2(b, 1.0))), vec2(800.0, 600.0)), Vec2::ZERO);
+        }
+        assert_eq!(clamp_pan(vec2(5.0, 5.0), Vec2::ZERO, None, vec2(800.0, 600.0)), Vec2::ZERO);
+    }
 
     #[test]
     fn typed_zoom_percentages_parse() {

@@ -2643,3 +2643,11 @@ animation effects	Off	Wyłączone
 	Smaller floating bar	Zmniejsz pływający pasek
 	Larger floating bar	Powiększ pływający pasek
 	Switch between horizontal and vertical	Przełącz między poziomym a pionowym
+	Close Split View	Zamknij widok podzielony
+	Split View with Next Tab	Podziel z następną kartą
+	Split View with Current Tab	Podziel z bieżącą kartą
+	Move to New Window	Przenieś do nowego okna
+	Split view	Widok podzielony
+	Release to move to a new window	Puść, aby przenieść do nowego okna
+	Save the document before moving it to a new window.	Zapisz dokument przed przeniesieniem go do nowego okna.
+	Couldn't open a new window: {error}	Nie można otworzyć nowego okna: {error}

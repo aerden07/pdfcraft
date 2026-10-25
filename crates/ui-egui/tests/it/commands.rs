@@ -40,6 +40,8 @@ fn harness() -> Harness<'static, PdfCraftApp> {
         let mut app = PdfCraftApp::new();
         app.set_option("language", "en").unwrap();
         app.open_bytes("doc.pdf", None, fixture(3)).unwrap();
+        // The floating navigation bar repeats the rail's labels (Zoom in …) these tests look up.
+        app.float_nav.enabled = false;
         app
     });
     h.run_steps(4);

@@ -5,6 +5,11 @@ pub(crate) enum Action {
     Close(DocId),
     Reopen,
     Reveal(DocId),
+    /// Show the active tab and this one side by side ([`crate::split_view`]).
+    SplitWith(DocId),
+    CloseSplit,
+    /// Reopen the document in a window of its own and close its tab here.
+    NewWindow(DocId),
 }
 
 impl crate::PdfCraftApp {
@@ -31,6 +36,21 @@ impl crate::PdfCraftApp {
                             self.closed_tabs.pop();
                         }
                     }
+                }
+            }
+            Action::SplitWith(id) => {
+                if let Some(i) = self.views.iter().position(|v| v.id == id) {
+                    if self.active == Some(i) {
+                        self.split_with_neighbour();
+                    } else {
+                        self.split_with(i);
+                    }
+                }
+            }
+            Action::CloseSplit => self.close_split(),
+            Action::NewWindow(id) => {
+                if let Some(i) = self.views.iter().position(|v| v.id == id) {
+                    self.move_to_new_window(i);
                 }
             }
             Action::Reveal(id) => {

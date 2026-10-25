@@ -2870,3 +2870,11 @@ theme	Appearance	Aspecto
 	Smaller floating bar	Reducir barra flotante
 	Larger floating bar	Ampliar barra flotante
 	Switch between horizontal and vertical	Cambiar entre horizontal y vertical
+	Close Split View	Cerrar vista dividida
+	Split View with Next Tab	Dividir con la pestaña siguiente
+	Split View with Current Tab	Dividir con la pestaña actual
+	Move to New Window	Mover a una ventana nueva
+	Split view	Vista dividida
+	Release to move to a new window	Suelte para mover a una ventana nueva
+	Save the document before moving it to a new window.	Guarde el documento antes de moverlo a una ventana nueva.
+	Couldn't open a new window: {error}	No se pudo abrir una ventana nueva: {error}

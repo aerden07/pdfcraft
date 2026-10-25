@@ -399,7 +399,7 @@ fn stamp_cursor_stays_off_the_quick_bar() {
     stamp_tool(&mut h);
     // Bring the page under the quick bar's left end.
     wheel(&mut h, egui::vec2(-200.0, 0.0));
-    let bar = h.ctx.memory(|m| m.area_rect(egui::Id::new("quick-bar"))).expect("quick bar shown");
+    let bar = h.ctx.memory(|m| m.area_rect(egui::Id::new("quick-bar").with(h.state().views[0].id))).expect("quick bar shown");
     // Inside the bar's frame margin: no button there.
     let p = egui::pos2(bar.left() + 3.0, bar.bottom() - 3.0);
     assert!(page(&h).contains(p), "the quick bar must lie over the page here");

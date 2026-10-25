@@ -2779,3 +2779,11 @@ certificate	SHA-256 digest	Impronta SHA-256
 	Smaller floating bar	Rimpicciolisci barra mobile
 	Larger floating bar	Ingrandisci barra mobile
 	Switch between horizontal and vertical	Passa da orizzontale a verticale
+	Close Split View	Chiudi vista divisa
+	Split View with Next Tab	Dividi con la scheda successiva
+	Split View with Current Tab	Dividi con la scheda corrente
+	Move to New Window	Sposta in una nuova finestra
+	Split view	Vista divisa
+	Release to move to a new window	Rilascia per spostare in una nuova finestra
+	Save the document before moving it to a new window.	Salva il documento prima di spostarlo in una nuova finestra.
+	Couldn't open a new window: {error}	Impossibile aprire una nuova finestra: {error}

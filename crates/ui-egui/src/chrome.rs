@@ -167,6 +167,28 @@ pub fn tab_strip(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                                         action = Some(crate::tab_context::Action::Reveal(id));
                                         ui.close();
                                     }
+                                    ui.separator();
+                                    let in_split = app.split.is_some_and(|s| s.left == id || s.right == id);
+                                    if in_split {
+                                        if ui.button(tl!("Close Split View")).clicked() {
+                                            action = Some(crate::tab_context::Action::CloseSplit);
+                                            ui.close();
+                                        }
+                                    } else {
+                                        let (label, enabled) = if app.active == Some(i) {
+                                            (tl!("Split View with Next Tab"), app.views.len() > 1)
+                                        } else {
+                                            (tl!("Split View with Current Tab"), app.active.is_some())
+                                        };
+                                        if ui.add_enabled(enabled, egui::Button::new(label)).clicked() {
+                                            action = Some(crate::tab_context::Action::SplitWith(id));
+                                            ui.close();
+                                        }
+                                    }
+                                    if ui.add_enabled(reveal, egui::Button::new(tl!("Move to New Window"))).clicked() {
+                                        action = Some(crate::tab_context::Action::NewWindow(id));
+                                        ui.close();
+                                    }
                                 });
                                 if response.clicked() {
                                     app.active = Some(i);
@@ -180,13 +202,29 @@ pub fn tab_strip(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                             // Dragging a tab moves it (#1537): a line marks the gap it will land
                             // in, and releasing the button drops it there.
                             if let Some((from, released)) = dragged
-                                && let Some(x) = ui.ctx().pointer_latest_pos().map(|p| p.x)
+                                && let Some(pointer) = ui.ctx().pointer_latest_pos()
                             {
+                                let x = pointer.x;
                                 let to = drop_index(&slots, from, x);
+                                // Pulled well down out of the strip: let go to move the tab to a
+                                // window of its own (desktop, a document saved to a file).
+                                let tearing = cfg!(not(target_arch = "wasm32"))
+                                    && (pointer.y > full.bottom() + crate::split_view::TEAR_OFF || !ui.ctx().content_rect().contains(pointer))
+                                    && app.views.get(from).and_then(|v| app.session.get(v.id)).is_some_and(|d| d.path.is_some());
                                 if released {
                                     if close.is_none() && action.is_none() {
-                                        app.move_tab(from, to);
+                                        if tearing {
+                                            if let Some(view) = app.views.get(from) {
+                                                action = Some(crate::tab_context::Action::NewWindow(view.id));
+                                            }
+                                        } else {
+                                            app.move_tab(from, to);
+                                        }
                                     }
+                                } else if tearing {
+                                    ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
+                                    egui::Tooltip::always_open(ui.ctx().clone(), ui.layer_id(), ui.id().with("tear-off"), egui::PopupAnchor::Pointer)
+                                        .show(|ui| ui.label(tl!("Release to move to a new window")));
                                 } else {
                                     drag_x = Some(x);
                                     ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
@@ -608,6 +646,16 @@ fn main_menu(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                     }
                     crate::commands::registry_menu(app, ui, "View");
                     ui.menu_button(tl!("Display theme"), |ui| theme_menu(app, ui));
+                    // Two tabs side by side: the active one and the next.
+                    let mut split = app.split_showing();
+                    let can_split = split || (app.active.is_some() && app.views.len() > 1);
+                    if ui.add_enabled(can_split, widgets::checkbox(&mut split, tl!("Split view"))).changed() {
+                        if split {
+                            app.split_with_neighbour();
+                        } else {
+                            app.close_split();
+                        }
+                    }
                     if ui.add(widgets::checkbox(&mut app.float_nav.enabled, tl!("Floating navigation bar"))).changed() {
                         // Turning it back on shows the whole bar, not the folded button.
                         app.float_nav.collapsed = false;

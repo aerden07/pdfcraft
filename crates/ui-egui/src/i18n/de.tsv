@@ -2548,3 +2548,11 @@ animation effects	Off	Aus
 	Smaller floating bar	Schwebende Leiste verkleinern
 	Larger floating bar	Schwebende Leiste vergrößern
 	Switch between horizontal and vertical	Zwischen horizontal und vertikal wechseln
+	Close Split View	Geteilte Ansicht schließen
+	Split View with Next Tab	Mit nächstem Tab teilen
+	Split View with Current Tab	Mit aktuellem Tab teilen
+	Move to New Window	In neues Fenster verschieben
+	Split view	Geteilte Ansicht
+	Release to move to a new window	Loslassen, um in ein neues Fenster zu verschieben
+	Save the document before moving it to a new window.	Speichern Sie das Dokument, bevor Sie es in ein neues Fenster verschieben.
+	Couldn't open a new window: {error}	Neues Fenster konnte nicht geöffnet werden: {error}

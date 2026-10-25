@@ -2810,3 +2810,18 @@ theme	Appearance	Teema
 	Delete attachment	Poista liite
 	Delete attachment {key}	Poista liite {key}
 @plural	{n} reply|{n} replies	{n} vastaus|{n} vastausta
+	Floating navigation bar	Kelluva siirtymispalkki
+	Show floating bar	Näytä kelluva palkki
+	Hide floating bar	Piilota kelluva palkki
+	Drag to move. Double-click to put it back.	Siirrä vetämällä. Palauta paikalleen kaksoisnapsauttamalla.
+	Smaller floating bar	Pienennä kelluvaa palkkia
+	Larger floating bar	Suurenna kelluvaa palkkia
+	Switch between horizontal and vertical	Vaihda vaaka- ja pystysuunnan välillä
+	Close Split View	Sulje jaettu näkymä
+	Split View with Next Tab	Jaa seuraavan välilehden kanssa
+	Split View with Current Tab	Jaa nykyisen välilehden kanssa
+	Move to New Window	Siirrä uuteen ikkunaan
+	Split view	Jaettu näkymä
+	Release to move to a new window	Siirrä uuteen ikkunaan vapauttamalla
+	Save the document before moving it to a new window.	Tallenna asiakirja ennen kuin siirrät sen uuteen ikkunaan.
+	Couldn't open a new window: {error}	Uutta ikkunaa ei voitu avata: {error}

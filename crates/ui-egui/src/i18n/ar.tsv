@@ -2823,3 +2823,11 @@ certificate	Version	الإصدار
 	Smaller floating bar	تصغير الشريط العائم
 	Larger floating bar	تكبير الشريط العائم
 	Switch between horizontal and vertical	التبديل بين الأفقي والعمودي
+	Close Split View	إغلاق العرض المقسّم
+	Split View with Next Tab	تقسيم مع علامة التبويب التالية
+	Split View with Current Tab	تقسيم مع علامة التبويب الحالية
+	Move to New Window	نقل إلى نافذة جديدة
+	Split view	عرض مقسّم
+	Release to move to a new window	أفلِت للنقل إلى نافذة جديدة
+	Save the document before moving it to a new window.	احفظ المستند قبل نقله إلى نافذة جديدة.
+	Couldn't open a new window: {error}	تعذّر فتح نافذة جديدة: {error}

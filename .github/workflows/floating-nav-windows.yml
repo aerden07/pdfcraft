@@ -6,7 +6,7 @@ name: Windows build (floating navigation bar)
 
 on:
   push:
-    branches: [feat/floating-nav-bar]
+    branches: [feat/floating-nav-bar, feat/floating-nav-v2]
   workflow_dispatch:
 
 permissions:

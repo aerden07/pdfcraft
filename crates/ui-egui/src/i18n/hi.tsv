@@ -2777,3 +2777,18 @@ theme	Appearance	स्वरूप
 	Delete attachment	अनुलग्नक हटाएँ
 	Delete attachment {key}	अनुलग्नक {key} हटाएँ
 @plural	{n} reply|{n} replies	{n} जवाब
+	Floating navigation bar	फ़्लोटिंग नेविगेशन बार
+	Show floating bar	फ़्लोटिंग बार दिखाएँ
+	Hide floating bar	फ़्लोटिंग बार छिपाएँ
+	Drag to move. Double-click to put it back.	खिसकाने के लिए खींचें। वापस रखने के लिए डबल-क्लिक करें।
+	Smaller floating bar	फ़्लोटिंग बार छोटा करें
+	Larger floating bar	फ़्लोटिंग बार बड़ा करें
+	Switch between horizontal and vertical	क्षैतिज और लंबवत के बीच बदलें
+	Close Split View	विभाजित दृश्य बंद करें
+	Split View with Next Tab	अगले टैब के साथ विभाजित करें
+	Split View with Current Tab	वर्तमान टैब के साथ विभाजित करें
+	Move to New Window	नई विंडो में ले जाएँ
+	Split view	विभाजित दृश्य
+	Release to move to a new window	नई विंडो में ले जाने के लिए छोड़ें
+	Save the document before moving it to a new window.	नई विंडो में ले जाने से पहले दस्तावेज़ सहेजें।
+	Couldn't open a new window: {error}	नई विंडो नहीं खुल सकी: {error}

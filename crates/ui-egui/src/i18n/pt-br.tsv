@@ -2832,3 +2832,11 @@ theme	Appearance	Aparência
 	Smaller floating bar	Diminuir barra flutuante
 	Larger floating bar	Aumentar barra flutuante
 	Switch between horizontal and vertical	Alternar entre horizontal e vertical
+	Close Split View	Fechar visualização dividida
+	Split View with Next Tab	Dividir com a próxima guia
+	Split View with Current Tab	Dividir com a guia atual
+	Move to New Window	Mover para nova janela
+	Split view	Visualização dividida
+	Release to move to a new window	Solte para mover para uma nova janela
+	Save the document before moving it to a new window.	Salve o documento antes de movê-lo para uma nova janela.
+	Couldn't open a new window: {error}	Não foi possível abrir uma nova janela: {error}

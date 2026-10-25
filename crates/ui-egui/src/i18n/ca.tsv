@@ -2801,3 +2801,18 @@ theme	Appearance	Aspecte
 	Delete attachment	Elimina l'adjunt
 	Delete attachment {key}	Elimina l'adjunt {key}
 @plural	{n} reply|{n} replies	{n} resposta|{n} respostes
+	Floating navigation bar	Barra de navegació flotant
+	Show floating bar	Mostra la barra flotant
+	Hide floating bar	Amaga la barra flotant
+	Drag to move. Double-click to put it back.	Arrossegueu per moure-la. Feu doble clic per tornar-la al seu lloc.
+	Smaller floating bar	Barra flotant més petita
+	Larger floating bar	Barra flotant més gran
+	Switch between horizontal and vertical	Canvia entre horitzontal i vertical
+	Close Split View	Tanca la vista dividida
+	Split View with Next Tab	Divideix amb la pestanya següent
+	Split View with Current Tab	Divideix amb la pestanya actual
+	Move to New Window	Mou a una finestra nova
+	Split view	Vista dividida
+	Release to move to a new window	Deixeu anar per moure a una finestra nova
+	Save the document before moving it to a new window.	Deseu el document abans de moure'l a una finestra nova.
+	Couldn't open a new window: {error}	No s'ha pogut obrir una finestra nova: {error}

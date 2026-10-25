@@ -2527,3 +2527,18 @@ animation effects	Off	Joaktiv
 	Delete attachment	Fshi bashkëngjitjen
 	Delete attachment {key}	Fshi bashkëngjitjen {key}
 @plural	{n} reply|{n} replies	{n} përgjigje|{n} përgjigje
+	Floating navigation bar	Shiriti lundrues i navigimit
+	Show floating bar	Shfaq shiritin lundrues
+	Hide floating bar	Fshih shiritin lundrues
+	Drag to move. Double-click to put it back.	Tërhiqeni për ta lëvizur. Klikoni dy herë për ta kthyer në vend.
+	Smaller floating bar	Shirit lundrues më i vogël
+	Larger floating bar	Shirit lundrues më i madh
+	Switch between horizontal and vertical	Kalo mes horizontales dhe vertikales
+	Close Split View	Mbyll pamjen e ndarë
+	Split View with Next Tab	Ndaje me skedën pasuese
+	Split View with Current Tab	Ndaje me skedën aktuale
+	Move to New Window	Zhvendose në dritare të re
+	Split view	Pamje e ndarë
+	Release to move to a new window	Lëshojeni për ta zhvendosur në dritare të re
+	Save the document before moving it to a new window.	Ruajeni dokumentin para se ta zhvendosni në dritare të re.
+	Couldn't open a new window: {error}	Nuk u hap dot dritare e re: {error}

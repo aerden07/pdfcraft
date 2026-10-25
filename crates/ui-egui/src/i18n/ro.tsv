@@ -2801,3 +2801,18 @@ theme	Appearance	Aspect
 	Delete attachment	Ștergere atașament
 	Delete attachment {key}	Ștergere atașament {key}
 @plural	{n} reply|{n} replies	{n} răspuns|{n} răspunsuri|{n} de răspunsuri
+	Floating navigation bar	Bară de navigare flotantă
+	Show floating bar	Afișare bară flotantă
+	Hide floating bar	Ascundere bară flotantă
+	Drag to move. Double-click to put it back.	Trageți pentru a muta. Faceți dublu clic pentru a o readuce la loc.
+	Smaller floating bar	Bară flotantă mai mică
+	Larger floating bar	Bară flotantă mai mare
+	Switch between horizontal and vertical	Comutare între orizontal și vertical
+	Close Split View	Închidere vizualizare divizată
+	Split View with Next Tab	Divizare cu fila următoare
+	Split View with Current Tab	Divizare cu fila curentă
+	Move to New Window	Mutare într-o fereastră nouă
+	Split view	Vizualizare divizată
+	Release to move to a new window	Eliberați pentru a muta într-o fereastră nouă
+	Save the document before moving it to a new window.	Salvați documentul înainte de a-l muta într-o fereastră nouă.
+	Couldn't open a new window: {error}	Nu s-a putut deschide o fereastră nouă: {error}

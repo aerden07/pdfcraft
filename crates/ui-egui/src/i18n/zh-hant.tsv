@@ -2497,3 +2497,11 @@ animation effects	Off	關
 	Smaller floating bar	縮小浮動列
 	Larger floating bar	放大浮動列
 	Switch between horizontal and vertical	在水平與垂直之間切換
+	Close Split View	關閉分割檢視
+	Split View with Next Tab	與下一個分頁分割
+	Split View with Current Tab	與目前分頁分割
+	Move to New Window	移至新視窗
+	Split view	分割檢視
+	Release to move to a new window	放開以移至新視窗
+	Save the document before moving it to a new window.	移至新視窗前請先儲存文件。
+	Couldn't open a new window: {error}	無法開啟新視窗：{error}

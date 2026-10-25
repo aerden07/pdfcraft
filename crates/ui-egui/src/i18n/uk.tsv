@@ -2569,3 +2569,11 @@ animation effects	Off	Вимкнено
 	Smaller floating bar	Зменшити плаваючу панель
 	Larger floating bar	Збільшити плаваючу панель
 	Switch between horizontal and vertical	Перемкнути горизонтальне та вертикальне розташування
+	Close Split View	Закрити розділений вигляд
+	Split View with Next Tab	Розділити з наступною вкладкою
+	Split View with Current Tab	Розділити з поточною вкладкою
+	Move to New Window	Перемістити в нове вікно
+	Split view	Розділений вигляд
+	Release to move to a new window	Відпустіть, щоб перемістити в нове вікно
+	Save the document before moving it to a new window.	Збережіть документ, перш ніж переміщувати його в нове вікно.
+	Couldn't open a new window: {error}	Не вдалося відкрити нове вікно: {error}

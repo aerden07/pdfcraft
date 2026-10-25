@@ -2456,3 +2456,11 @@ animation effects	Off	ఆఫ్
 	Smaller floating bar	తేలియాడే బార్‌ను చిన్నదిగా చేయి
 	Larger floating bar	తేలియాడే బార్‌ను పెద్దదిగా చేయి
 	Switch between horizontal and vertical	అడ్డం మరియు నిలువు మధ్య మార్చు
+	Close Split View	విభజించిన వీక్షణను మూసివేయి
+	Split View with Next Tab	తర్వాతి ట్యాబ్‌తో విభజించు
+	Split View with Current Tab	ప్రస్తుత ట్యాబ్‌తో విభజించు
+	Move to New Window	కొత్త విండోకి తరలించు
+	Split view	విభజించిన వీక్షణ
+	Release to move to a new window	కొత్త విండోకి తరలించడానికి వదలండి
+	Save the document before moving it to a new window.	కొత్త విండోకి తరలించే ముందు పత్రాన్ని సేవ్ చేయండి.
+	Couldn't open a new window: {error}	కొత్త విండోను తెరవలేకపోయింది: {error}

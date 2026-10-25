@@ -2732,3 +2732,18 @@ certificate	Version	وەشان
 # Date picker: Today button (#4274) (AI-assisted, not separately native-reviewed)
 	Today	ئەمڕۆ
 @plural	{n} reply|{n} replies	{n} وەڵام|{n} وەڵام
+	Floating navigation bar	شریتی ڕێنیشاندەری مەلەکەر
+	Show floating bar	پیشاندانی شریتی مەلەکەر
+	Hide floating bar	شاردنەوەی شریتی مەلەکەر
+	Drag to move. Double-click to put it back.	ڕایبکێشە بۆ جووڵاندن. دوو جار کرتە بکە بۆ گەڕاندنەوەی بۆ شوێنی خۆی.
+	Smaller floating bar	بچووککردنەوەی شریتی مەلەکەر
+	Larger floating bar	گەورەکردنی شریتی مەلەکەر
+	Switch between horizontal and vertical	گۆڕین لە نێوان ئاسۆیی و ستوونی
+	Close Split View	داخستنی پیشاندانی دابەشکراو
+	Split View with Next Tab	دابەشکردن لەگەڵ بازدەری داهاتوو
+	Split View with Current Tab	دابەشکردن لەگەڵ بازدەری ئێستا
+	Move to New Window	گواستنەوە بۆ پەنجەرەیەکی نوێ
+	Split view	پیشاندانی دابەشکراو
+	Release to move to a new window	بەریبدە بۆ گواستنەوە بۆ پەنجەرەیەکی نوێ
+	Save the document before moving it to a new window.	پێش گواستنەوە بۆ پەنجەرەیەکی نوێ بەڵگەنامەکە پاشەکەوت بکە.
+	Couldn't open a new window: {error}	نەتوانرا پەنجەرەیەکی نوێ بکرێتەوە: {error}

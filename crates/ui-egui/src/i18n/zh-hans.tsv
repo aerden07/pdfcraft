@@ -2511,3 +2511,11 @@ animation effects	Off	关
 	Smaller floating bar	缩小浮动栏
 	Larger floating bar	放大浮动栏
 	Switch between horizontal and vertical	在水平和垂直之间切换
+	Close Split View	关闭分屏视图
+	Split View with Next Tab	与下一个标签页分屏
+	Split View with Current Tab	与当前标签页分屏
+	Move to New Window	移至新窗口
+	Split view	分屏视图
+	Release to move to a new window	松开以移至新窗口
+	Save the document before moving it to a new window.	移至新窗口前请先保存文档。
+	Couldn't open a new window: {error}	无法打开新窗口：{error}

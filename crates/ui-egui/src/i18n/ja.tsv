@@ -2547,3 +2547,11 @@ animation effects	Off	オフ
 	Smaller floating bar	フローティングバーを小さく
 	Larger floating bar	フローティングバーを大きく
 	Switch between horizontal and vertical	横向きと縦向きを切り替え
+	Close Split View	分割表示を閉じる
+	Split View with Next Tab	次のタブと分割
+	Split View with Current Tab	現在のタブと分割
+	Move to New Window	新しいウィンドウに移動
+	Split view	分割表示
+	Release to move to a new window	離すと新しいウィンドウに移動します
+	Save the document before moving it to a new window.	新しいウィンドウに移動する前に文書を保存してください。
+	Couldn't open a new window: {error}	新しいウィンドウを開けませんでした: {error}

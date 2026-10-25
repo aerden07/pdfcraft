@@ -66,6 +66,7 @@ mod ocr_ui;
 mod optimize_ui;
 mod search_ui;
 mod sign_ui;
+pub mod split_view;
 mod stamps_ui;
 mod standards_ui;
 mod zoom_snap;
@@ -847,6 +848,8 @@ pub struct PdfCraftApp {
     /// Compare files: the chosen older document and the last result.
     pub compare_old: Option<DocId>,
     pub compare: Option<compare_ui::CompareState>,
+    /// Two tabs shown side by side ([`split_view`]); not saved.
+    pub split: Option<split_view::Split>,
     /// The JavaScript console and the Document JavaScripts draft.
     pub js_console: js_ui::JsConsole,
     pub doc_js: js_ui::DocJsDraft,
@@ -1219,6 +1222,7 @@ impl PdfCraftApp {
             pdfa: Default::default(),
             compare_old: None,
             compare: None,
+            split: None,
             js_console: Default::default(),
             doc_js: Default::default(),
             a11y: a11y_ui::A11yState::default(),
@@ -3688,10 +3692,7 @@ impl eframe::App for PdfCraftApp {
             // or ⌘L to leave).
             egui::CentralPanel::default().frame(egui::Frame::NONE.fill(egui::Color32::BLACK)).show(ui, |ui| {
                 if let Some(i) = self.active {
-                    match compare_ui::side_by_side(self, i) {
-                        Some((old, new)) => compare_ui::compare_area(self, old, new, ui),
-                        None => canvas::document_area(self, i, ui),
-                    }
+                    split_view::show(self, i, ui);
                 }
             });
             dialogs::show(self, &ctx);
@@ -3731,10 +3732,7 @@ impl eframe::App for PdfCraftApp {
                 match self.active {
                     None if self.combine_showing() => combine_ui::page(self, ui),
                     None => home::show(self, ui),
-                    Some(index) => match compare_ui::side_by_side(self, index) {
-                        Some((old, new)) => compare_ui::compare_area(self, old, new, ui),
-                        None => canvas::document_area(self, index, ui),
-                    },
+                    Some(index) => split_view::show(self, index, ui),
                 }
             } else if self.mode == Mode::AllTools && self.all_tools_full {
                 all_tools_ui::show(self, ui);
@@ -3758,8 +3756,9 @@ impl PdfCraftApp {
         self.combine_thumbs_frame(ctx);
         // Retire hidden documents before admitting the visible document's textures, so the
         // three cache limits apply to the application, regardless of how many tabs are open.
-        // Side by side: the comparison's old file renders alongside the active one.
-        let partner = self.active.and_then(|i| compare_ui::side_by_side(self, i)).map(|(old, _)| old);
+        // Side by side: the comparison's old file, or the split view's other tab, renders
+        // alongside the active one.
+        let partner = split_view::partner(self);
         for (i, view) in self.views.iter_mut().enumerate() {
             if Some(i) != self.active
                 && Some(i) != partner

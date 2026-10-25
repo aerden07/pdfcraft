@@ -2814,3 +2814,11 @@ key	Space	Space
 	Smaller floating bar	Thu nhỏ thanh nổi
 	Larger floating bar	Phóng to thanh nổi
 	Switch between horizontal and vertical	Chuyển giữa ngang và dọc
+	Close Split View	Đóng chế độ xem chia đôi
+	Split View with Next Tab	Chia đôi với tab kế tiếp
+	Split View with Current Tab	Chia đôi với tab hiện tại
+	Move to New Window	Chuyển sang cửa sổ mới
+	Split view	Xem chia đôi
+	Release to move to a new window	Thả ra để chuyển sang cửa sổ mới
+	Save the document before moving it to a new window.	Hãy lưu tài liệu trước khi chuyển sang cửa sổ mới.
+	Couldn't open a new window: {error}	Không thể mở cửa sổ mới: {error}

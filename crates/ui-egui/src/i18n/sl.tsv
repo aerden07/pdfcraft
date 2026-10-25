@@ -2552,3 +2552,11 @@ animation effects	Off	Izklopljeni
 	Smaller floating bar	Pomanjšaj plavajočo vrstico
 	Larger floating bar	Povečaj plavajočo vrstico
 	Switch between horizontal and vertical	Preklopi med vodoravno in navpično
+	Close Split View	Zapri razdeljeni pogled
+	Split View with Next Tab	Razdeli z naslednjim zavihkom
+	Split View with Current Tab	Razdeli s trenutnim zavihkom
+	Move to New Window	Premakni v novo okno
+	Split view	Razdeljeni pogled
+	Release to move to a new window	Spustite za premik v novo okno
+	Save the document before moving it to a new window.	Pred premikom v novo okno shranite dokument.
+	Couldn't open a new window: {error}	Novega okna ni bilo mogoče odpreti: {error}

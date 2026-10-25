@@ -2778,3 +2778,18 @@ theme	Appearance	Tampilan
 	Delete attachment	Hapus lampiran
 	Delete attachment {key}	Hapus lampiran {key}
 @plural	{n} reply|{n} replies	{n} balasan
+	Floating navigation bar	Bilah navigasi mengambang
+	Show floating bar	Tampilkan bilah mengambang
+	Hide floating bar	Sembunyikan bilah mengambang
+	Drag to move. Double-click to put it back.	Seret untuk memindahkan. Klik dua kali untuk mengembalikannya.
+	Smaller floating bar	Perkecil bilah mengambang
+	Larger floating bar	Perbesar bilah mengambang
+	Switch between horizontal and vertical	Beralih antara horizontal dan vertikal
+	Close Split View	Tutup Tampilan Terbagi
+	Split View with Next Tab	Bagi dengan Tab Berikutnya
+	Split View with Current Tab	Bagi dengan Tab Saat Ini
+	Move to New Window	Pindahkan ke Jendela Baru
+	Split view	Tampilan terbagi
+	Release to move to a new window	Lepaskan untuk memindahkan ke jendela baru
+	Save the document before moving it to a new window.	Simpan dokumen sebelum memindahkannya ke jendela baru.
+	Couldn't open a new window: {error}	Tidak dapat membuka jendela baru: {error}

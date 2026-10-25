@@ -2703,3 +2703,18 @@ theme	Appearance	ลักษณะที่ปรากฏ
 # AI-assisted additions for restoring the last view (#1767) (2026-10-22); not reviewed by a native speaker.
 	Restore the last view (page, zoom and page display) when a document is opened again	คืนค่ามุมมองล่าสุด (หน้า การซูม และการแสดงหน้า) เมื่อเปิดเอกสารอีกครั้ง
 @plural	{n} reply|{n} replies	การตอบกลับ {n} รายการ
+	Floating navigation bar	แถบนำทางแบบลอย
+	Show floating bar	แสดงแถบลอย
+	Hide floating bar	ซ่อนแถบลอย
+	Drag to move. Double-click to put it back.	ลากเพื่อย้าย ดับเบิลคลิกเพื่อวางกลับที่เดิม
+	Smaller floating bar	แถบลอยขนาดเล็กลง
+	Larger floating bar	แถบลอยขนาดใหญ่ขึ้น
+	Switch between horizontal and vertical	สลับระหว่างแนวนอนและแนวตั้ง
+	Close Split View	ปิดมุมมองแบบแยก
+	Split View with Next Tab	แยกกับแท็บถัดไป
+	Split View with Current Tab	แยกกับแท็บปัจจุบัน
+	Move to New Window	ย้ายไปหน้าต่างใหม่
+	Split view	มุมมองแบบแยก
+	Release to move to a new window	ปล่อยเพื่อย้ายไปหน้าต่างใหม่
+	Save the document before moving it to a new window.	บันทึกเอกสารก่อนย้ายไปหน้าต่างใหม่
+	Couldn't open a new window: {error}	ไม่สามารถเปิดหน้าต่างใหม่ได้: {error}

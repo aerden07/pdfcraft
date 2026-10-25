@@ -2448,3 +2448,18 @@ animation effects	Off	ປິດ
 # Date picker: Today button (#4274) (AI-assisted, not separately native-reviewed)
 	Today	ມື້ນີ້
 @plural	{n} reply|{n} replies	ການຕອບກັບ {n} ລາຍການ
+	Floating navigation bar	ແຖບນຳທາງແບບລອຍ
+	Show floating bar	ສະແດງແຖບລອຍ
+	Hide floating bar	ເຊື່ອງແຖບລອຍ
+	Drag to move. Double-click to put it back.	ລາກເພື່ອຍ້າຍ. ຄລິກສອງເທື່ອເພື່ອສົ່ງກັບບ່ອນເດີມ.
+	Smaller floating bar	ຫຍໍ້ແຖບລອຍ
+	Larger floating bar	ຂະຫຍາຍແຖບລອຍ
+	Switch between horizontal and vertical	ສະຫຼັບລະຫວ່າງແນວນອນ ແລະ ແນວຕັ້ງ
+	Close Split View	ປິດມຸມມອງແບບແບ່ງ
+	Split View with Next Tab	ແບ່ງກັບແທັບຖັດໄປ
+	Split View with Current Tab	ແບ່ງກັບແທັບປັດຈຸບັນ
+	Move to New Window	ຍ້າຍໄປໜ້າຕ່າງໃໝ່
+	Split view	ມຸມມອງແບບແບ່ງ
+	Release to move to a new window	ປ່ອຍເພື່ອຍ້າຍໄປໜ້າຕ່າງໃໝ່
+	Save the document before moving it to a new window.	ບັນທຶກເອກະສານກ່ອນຍ້າຍໄປໜ້າຕ່າງໃໝ່.
+	Couldn't open a new window: {error}	ບໍ່ສາມາດເປີດໜ້າຕ່າງໃໝ່ໄດ້: {error}

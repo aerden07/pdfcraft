@@ -2813,3 +2813,11 @@ certificate	Version	Version
 	Smaller floating bar	Réduire la barre flottante
 	Larger floating bar	Agrandir la barre flottante
 	Switch between horizontal and vertical	Basculer entre horizontal et vertical
+	Close Split View	Fermer la vue partagée
+	Split View with Next Tab	Partager avec l'onglet suivant
+	Split View with Current Tab	Partager avec l'onglet actuel
+	Move to New Window	Déplacer vers une nouvelle fenêtre
+	Split view	Vue partagée
+	Release to move to a new window	Relâchez pour déplacer vers une nouvelle fenêtre
+	Save the document before moving it to a new window.	Enregistrez le document avant de le déplacer vers une nouvelle fenêtre.
+	Couldn't open a new window: {error}	Impossible d'ouvrir une nouvelle fenêtre : {error}

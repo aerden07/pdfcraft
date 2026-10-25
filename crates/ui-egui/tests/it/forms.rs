@@ -9,6 +9,8 @@ fn harness() -> Harness<'static, PdfCraftApp> {
         let mut app = PdfCraftApp::new();
         app.set_option("language", "en").unwrap();
         app.open_bytes("form.pdf", None, include_bytes!("../data/form.pdf").to_vec()).unwrap();
+        // The floating navigation bar sits over the bottom of the page these tests click on.
+        app.float_nav.enabled = false;
         app.set_option("left", "closed").unwrap();
         // The whole 300×400 pt page on screen.
         app.set_option("zoom", "150").unwrap();

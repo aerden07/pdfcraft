@@ -25,6 +25,8 @@ fn harness_bytes(fixture: &[u8]) -> Harness<'static, PdfCraftApp> {
         let mut app = PdfCraftApp::new();
         app.set_option("language", "en").unwrap();
         app.open_bytes("form.pdf", None, fixture.clone()).unwrap();
+        // The floating navigation bar sits over the bottom of the page these tests click on.
+        app.float_nav.enabled = false;
         app.set_option("left", "closed").unwrap();
         app.set_option("zoom", "150").unwrap();
         app.set_option("author", "Ada").unwrap();

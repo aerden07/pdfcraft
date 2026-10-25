@@ -2545,3 +2545,11 @@ animation effects	Off	Өшірулі
 	Smaller floating bar	Қалқымалы тақтаны кішірейту
 	Larger floating bar	Қалқымалы тақтаны үлкейту
 	Switch between horizontal and vertical	Көлденең және тік арасында ауыстыру
+	Close Split View	Бөлінген көріністі жабу
+	Split View with Next Tab	Келесі қойындымен бөлу
+	Split View with Current Tab	Ағымдағы қойындымен бөлу
+	Move to New Window	Жаңа терезеге жылжыту
+	Split view	Бөлінген көрініс
+	Release to move to a new window	Жаңа терезеге жылжыту үшін жіберіңіз
+	Save the document before moving it to a new window.	Жаңа терезеге жылжытпас бұрын құжатты сақтаңыз.
+	Couldn't open a new window: {error}	Жаңа терезені ашу мүмкін болмады: {error}

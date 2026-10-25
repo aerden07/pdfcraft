@@ -2546,3 +2546,11 @@ animation effects	Off	Ki
 	Smaller floating bar	Lebegő sáv kicsinyítése
 	Larger floating bar	Lebegő sáv nagyítása
 	Switch between horizontal and vertical	Váltás vízszintes és függőleges között
+	Close Split View	Osztott nézet bezárása
+	Split View with Next Tab	Felosztás a következő lappal
+	Split View with Current Tab	Felosztás az aktuális lappal
+	Move to New Window	Áthelyezés új ablakba
+	Split view	Osztott nézet
+	Release to move to a new window	Engedje el az új ablakba helyezéshez
+	Save the document before moving it to a new window.	Mentse a dokumentumot, mielőtt új ablakba helyezi.
+	Couldn't open a new window: {error}	Nem sikerült új ablakot nyitni: {error}

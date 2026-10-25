@@ -2543,3 +2543,11 @@ animation effects	Off	Kapalı
 	Smaller floating bar	Yüzen çubuğu küçült
 	Larger floating bar	Yüzen çubuğu büyüt
 	Switch between horizontal and vertical	Yatay ve dikey arasında geçiş yap
+	Close Split View	Bölünmüş Görünümü Kapat
+	Split View with Next Tab	Sonraki Sekmeyle Böl
+	Split View with Current Tab	Geçerli Sekmeyle Böl
+	Move to New Window	Yeni Pencereye Taşı
+	Split view	Bölünmüş görünüm
+	Release to move to a new window	Yeni pencereye taşımak için bırakın
+	Save the document before moving it to a new window.	Yeni pencereye taşımadan önce belgeyi kaydedin.
+	Couldn't open a new window: {error}	Yeni pencere açılamadı: {error}

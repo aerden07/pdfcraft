@@ -2510,3 +2510,11 @@ animation effects	Off	Изключени
 	Smaller floating bar	Намаляване на плаващата лента
 	Larger floating bar	Увеличаване на плаващата лента
 	Switch between horizontal and vertical	Превключване между хоризонтално и вертикално
+	Close Split View	Затваряне на разделения изглед
+	Split View with Next Tab	Разделяне със следващия раздел
+	Split View with Current Tab	Разделяне с текущия раздел
+	Move to New Window	Преместване в нов прозорец
+	Split view	Разделен изглед
+	Release to move to a new window	Пуснете, за да преместите в нов прозорец
+	Save the document before moving it to a new window.	Запишете документа, преди да го преместите в нов прозорец.
+	Couldn't open a new window: {error}	Не може да се отвори нов прозорец: {error}

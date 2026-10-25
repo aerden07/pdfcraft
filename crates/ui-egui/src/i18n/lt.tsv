@@ -2808,3 +2808,11 @@ theme	Appearance	Išvaizda
 	Smaller floating bar	Sumažinti slankiąją juostą
 	Larger floating bar	Padidinti slankiąją juostą
 	Switch between horizontal and vertical	Perjungti tarp horizontalios ir vertikalios
+	Close Split View	Uždaryti padalintą rodinį
+	Split View with Next Tab	Padalinti su kitu skirtuku
+	Split View with Current Tab	Padalinti su dabartiniu skirtuku
+	Move to New Window	Perkelti į naują langą
+	Split view	Padalintas rodinys
+	Release to move to a new window	Atleiskite, kad perkeltumėte į naują langą
+	Save the document before moving it to a new window.	Prieš perkeldami į naują langą, įrašykite dokumentą.
+	Couldn't open a new window: {error}	Nepavyko atverti naujo lango: {error}

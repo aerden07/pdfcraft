@@ -2777,3 +2777,18 @@ theme	Appearance	모양
 	Delete attachment	첨부 파일 삭제
 	Delete attachment {key}	첨부 파일 {key} 삭제
 @plural	{n} reply|{n} replies	답글 {n}개
+	Floating navigation bar	떠 있는 탐색 막대
+	Show floating bar	떠 있는 막대 표시
+	Hide floating bar	떠 있는 막대 숨기기
+	Drag to move. Double-click to put it back.	끌어서 이동합니다. 두 번 클릭하면 원래 위치로 돌아갑니다.
+	Smaller floating bar	떠 있는 막대 작게
+	Larger floating bar	떠 있는 막대 크게
+	Switch between horizontal and vertical	가로와 세로 전환
+	Close Split View	분할 보기 닫기
+	Split View with Next Tab	다음 탭과 분할
+	Split View with Current Tab	현재 탭과 분할
+	Move to New Window	새 창으로 이동
+	Split view	분할 보기
+	Release to move to a new window	놓으면 새 창으로 이동합니다
+	Save the document before moving it to a new window.	새 창으로 이동하기 전에 문서를 저장하세요.
+	Couldn't open a new window: {error}	새 창을 열 수 없습니다: {error}

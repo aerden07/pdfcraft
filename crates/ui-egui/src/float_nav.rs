@@ -67,8 +67,9 @@ fn lenient<'de, D: Deserializer<'de>, T: Deserialize<'de> + Default>(d: D) -> Re
     Ok(T::deserialize(d).unwrap_or_default())
 }
 
-/// The bar's preferences (the layout section's `float_nav`). The default is off, at the bottom centre, medium, a row.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+/// The bar's preferences (the layout section's `float_nav`). This fork shows it by default, at the bottom centre,
+/// medium, a row.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct FloatNav {
     /// View ▸ Show/Hide ▸ Floating navigation bar; off by default.
@@ -85,6 +86,12 @@ pub struct FloatNav {
     /// bottom centre.
     #[serde(deserialize_with = "lenient", skip_serializing_if = "Option::is_none")]
     pub offset: Option<[f32; 2]>,
+}
+
+impl Default for FloatNav {
+    fn default() -> Self {
+        Self { enabled: true, collapsed: false, size: BarSize::default(), vertical: false, offset: None }
+    }
 }
 
 impl FloatNav {

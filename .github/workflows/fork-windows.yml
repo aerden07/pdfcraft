@@ -1,0 +1,86 @@
+name: Fork Windows build
+
+# The fork's own Windows x64 build: the upstream release steps (craft-common-actions release.yml, Windows job),
+# unsigned, with the fork's translations of its own strings (packaging/fork/) added to craft-i18n first. The MSI and
+# the portable zip are published as a pre-release on this fork. Not part of upstream PdfCraft.
+
+on:
+  push:
+    branches: [fork/v23]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fork-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-x64:
+    name: Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 150
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      RUST_BACKTRACE: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out craft-fonts
+        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        with:
+          # The ref upstream's release.yml passes.
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+      - name: Check out craft-i18n
+        uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+      - name: Add the fork's translations
+        shell: bash
+        run: |
+          for file in packaging/fork/*.tsv; do
+            code=$(basename "$file" .tsv)
+            target="$CRAFT_I18N_DIR/locales/$code/pdfcraft.tsv"
+            [ -f "$target" ] || { echo "::warning::no craft-i18n catalog for $code"; continue; }
+            # A row whose context and English craft-i18n already has is left to craft-i18n.
+            awk -F'\t' 'NR==FNR { seen[$1 FS $2] = 1; next } !(($1 FS $2) in seen)' "$target" "$file" > added.tsv
+            [ -n "$(tail -c1 "$target")" ] && echo >> "$target"
+            cat added.tsv >> "$target"
+            echo "$code: $(wc -l < added.tsv) rows added"
+          done
+      - id: rust
+        uses: storytold/craft-common-actions/actions/rust-channel@main
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
+        with:
+          toolchain: ${{ steps.rust.outputs.toolchain }}
+          targets: ${{ steps.rust.outputs.targets }}
+          components: ${{ steps.rust.outputs.components }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: fork-windows-x64
+      - name: Install WiX
+        uses: storytold/craft-common-actions/actions/install-wix@main
+      - name: Build and package (unsigned)
+        shell: pwsh
+        env:
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+        run: ./packaging/windows/package.ps1 -Arch x64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-x64
+          path: dist/release/*
+          if-no-files-found: error
+      - name: Publish pre-release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="fork-v23-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" dist/release/*.msi dist/release/*.zip \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "PdfCraft fork build ${GITHUB_RUN_NUMBER}" \
+            --notes "Unsigned Windows x64 build of ${GITHUB_SHA}: PdfCraft with the fork's floating navigation bar and Move to New Window."

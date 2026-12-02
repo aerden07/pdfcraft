@@ -53,6 +53,7 @@ pub use sign_ui::{DigitalIdEntry, SignDraft, SignGraphic, SignStep};
 mod dialogs;
 pub use edit_text_ui::{CropMode, ImageSelection};
 mod editing;
+pub mod float_nav;
 mod home;
 mod hotbar;
 mod panels;
@@ -338,6 +339,10 @@ pub struct PdfCraftApp {
     pub show_page_edge_shadows: bool,
     /// View ▸ Show/Hide ▸ Rulers: horizontal and vertical rulers around the page area.
     pub show_rulers: bool,
+    /// View ▸ Floating navigation bar: whether it shows, where, how large and which way ([`float_nav`]).
+    pub float_nav: float_nav::FloatNav,
+    /// The active tab and its page area this pass, where the floating bar is drawn once the panes are.
+    pub(crate) float_nav_area: Option<(usize, egui::Rect)>,
     /// How far a mouse-wheel notch scrolls.
     pub scroll_speed: scroll_speed::ScrollSpeed,
     /// Preferences ▸ Invert middle-button drag: the middle button's pan or auto-scroll moves the

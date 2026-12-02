@@ -569,6 +569,7 @@ impl Panels<'_> {
 /// the page area.
 fn document_view(app: &mut PdfCraftApp, ui: &mut Ui, rect: egui::Rect) {
     app.settle_document_view();
+    app.float_nav_area = None;
     if app.full_screen_document() {
         ui.painter().rect_filled(rect, 0.0, egui::Color32::BLACK);
         if let Some(i) = app.active {
@@ -583,6 +584,11 @@ fn document_view(app: &mut PdfCraftApp, ui: &mut Ui, rect: egui::Rect) {
         crate::all_tools_ui::show(app, ui);
     } else {
         crate::panes::page_area(app, ui);
+    }
+    // The floating navigation bar, over the page area the active tab was drawn in: once, after the panes, whose bodies
+    // can run more than once in a pass to be measured.
+    if let Some((index, area)) = app.float_nav_area.take() {
+        crate::float_nav::show(app, index, area, ui);
     }
 }
 

@@ -147,6 +147,7 @@ impl PdfCraftApp {
             pinned_tools: Some(self.pinned_tools.clone()),
             theme: Some(self.theme_preference),
             scroll_speed: Some(self.scroll_speed),
+            float_nav: Some(self.float_nav),
             invert_middle_drag: Some(self.invert_middle_drag),
             animation_effects: Some(self.animation_effects),
             default_mode: Some(self.default_mode),
@@ -368,6 +369,9 @@ impl PdfCraftApp {
         }
         if let Some(preference) = s.theme {
             self.set_theme_preference(preference);
+        }
+        if let Some(nav) = s.float_nav {
+            self.float_nav = nav.sanitized();
         }
         if let Some(speed) = s.scroll_speed {
             self.scroll_speed = speed;

@@ -676,3 +676,36 @@ fn replace_all_is_one_undo_step_and_counts_pages_whose_matches_had_no_paragraph(
     let doc = h.state().session.get(id).unwrap();
     assert_eq!((doc.undo_depth(), &doc.bytes), (depth, &before), "one undo puts both pages back");
 }
+
+/// A drag the page view did not follow (nothing left to scroll) becomes pan; a part it followed does not, and the
+/// view's sub-point rounding is no pan.
+#[test]
+fn a_pan_takes_what_the_page_view_did_not_follow() {
+    let pan = pan_past(egui::Vec2::ZERO, egui::vec2(200.0, -50.0), egui::Vec2::ZERO);
+    assert!(pan.x > 0.0 && pan.y < 0.0, "nothing followed: all of it is pan, {pan:?}");
+    let pan = pan_past(egui::Vec2::ZERO, egui::vec2(100.0, 0.0), egui::vec2(100.0, 0.0));
+    assert_eq!(pan, egui::Vec2::ZERO, "all followed: no pan");
+    let pan = pan_past(egui::vec2(5.0, 5.0), egui::vec2(0.3, 0.0), egui::Vec2::ZERO);
+    assert_eq!(pan, egui::vec2(5.0, 5.0), "rounding is no pan");
+    let pan = pan_past(egui::vec2(5.0, 5.0), egui::vec2(f32::NAN, 0.0), egui::Vec2::ZERO);
+    assert_eq!(pan, egui::vec2(5.0, 5.0), "nonsense keeps the pan");
+}
+
+/// However far the pages are panned, some of them stay in the page area; no pan is always allowed; nonsense numbers
+/// give no pan.
+#[test]
+fn a_pan_keeps_the_pages_in_reach() {
+    let area = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(1000.0, 800.0));
+    let pages = Rect::from_min_size(pos2(350.0, 200.0), egui::vec2(300.0, 400.0));
+    for far in [egui::vec2(1.0e6, 1.0e6), egui::vec2(-1.0e6, -1.0e6), egui::vec2(1.0e6, -1.0e6)] {
+        let shown = pages.translate(clamp_pan(far, pages, area));
+        let inside = shown.intersect(area);
+        assert!(inside.width() >= PAN_KEEP - 0.5 && inside.height() >= PAN_KEEP - 0.5, "{far:?} → {shown:?}");
+    }
+    let wide = Rect::from_min_size(pos2(-2000.0, -2000.0), egui::vec2(5000.0, 5000.0));
+    assert_eq!(clamp_pan(egui::Vec2::ZERO, wide, area), egui::Vec2::ZERO);
+    for bad in [f32::NAN, f32::INFINITY] {
+        assert_eq!(clamp_pan(egui::vec2(bad, 1.0), pages, area), egui::Vec2::ZERO);
+        assert_eq!(clamp_pan(egui::vec2(1.0, 1.0), Rect::from_min_size(pos2(bad, 0.0), egui::vec2(1.0, 1.0)), area), egui::Vec2::ZERO);
+    }
+}

@@ -303,7 +303,8 @@ fn main() -> eframe::Result {
     }
     startup.files = rejoin_split_paths(startup.files, |p| std::path::Path::new(p).is_file());
     let may_hand_off = startup.may_hand_off();
-    let startup::Arguments { files, options, control_port, control_token, control_token_file, create_images, combine, two_paged, .. } = startup;
+    let startup::Arguments { files, options, control_port, control_token, control_token_file, create_images, combine, two_paged, new_window, .. } =
+        startup;
     // A bad control configuration stops the launch before any window opens.
     // Nightly disables the control server so inherited stable env vars cannot open one.
     let control = if is_nightly() {
@@ -400,6 +401,7 @@ fn main() -> eframe::Result {
         requires_native_frame,
         lang,
         two_paged,
+        new_window,
         nightly_watch: nightly_watch.clone(),
     };
     // Finder, Open With and the Dock deliver files as Apple events, not arguments; catch the one
@@ -577,6 +579,9 @@ struct Launch {
     /// The language the interface starts in, whose fonts are installed with the runtime.
     lang: pdfcraft_ui_egui::i18n::Lang,
     two_paged: bool,
+    /// `--new-window`: this window shows only the files it was given, not the last session (a tab moved out of
+    /// another window).
+    new_window: bool,
     nightly_watch: nightly_session::Shared,
 }
 
@@ -664,8 +669,20 @@ fn app_creator<'a>(
     instance: Option<&'a single_instance::Server>,
     #[cfg(target_os = "macos")] apple_events: &'a apple_events::AppleEvents,
 ) -> eframe::AppCreator<'a> {
-    let Launch { startup_time, files, options, control, create_images, combine, frame, requires_native_frame, lang, two_paged, nightly_watch } =
-        launch;
+    let Launch {
+        startup_time,
+        files,
+        options,
+        control,
+        create_images,
+        combine,
+        frame,
+        requires_native_frame,
+        lang,
+        two_paged,
+        new_window,
+        nightly_watch,
+    } = launch;
     Box::new(move |cc| {
         started.set(true);
         startup_stage(startup_time, "renderer ready, installing fonts and runtime");
@@ -766,8 +783,12 @@ fn app_creator<'a>(
             app.combine_paths(&cc.egui_ctx, &files);
         } else {
             // With the preference on, last session's files come back first; files named on
-            // the command line open after them, in front (#442).
-            app.reopen_last_files(&files);
+            // the command line open after them, in front (#442). Not in a window asked for with
+            // `--new-window` (a tab moved out of another window): it shows only its own files,
+            // while the first window keeps the session.
+            if !new_window {
+                app.reopen_last_files(&files);
+            }
             startup::open_files(&mut app, &files, two_paged);
         }
         for (k, v) in options {

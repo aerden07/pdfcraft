@@ -38,6 +38,22 @@ pub(crate) enum Action {
         tab: u64,
         down: bool,
     },
+    /// Reopen the tab's saved file in a window of its own and close the tab here, by its view key.
+    NewWindow(u64),
+}
+
+/// The arguments that reopen `path` in a new window at 0-based `page` and, when the view had a zoom of its own rather
+/// than a fit, at `zoom` (a factor). The path goes last; it is absolute (a document keeps its path so), so it never
+/// starts with `--` and can't be taken for an option.
+pub(crate) fn new_window_args(path: &str, page: usize, zoom: Option<f64>) -> Vec<String> {
+    let mut args = vec!["--new-window".to_string(), "--page".to_string(), page.saturating_add(1).to_string()];
+    if let Some(zoom) = zoom.filter(|z| z.is_finite() && *z > 0.0) {
+        args.push("--zoom".to_string());
+        // A percentage to a hundredth, as the `zoom` option reads it back.
+        args.push(format!("{}", (zoom * 10_000.0).round() / 100.0));
+    }
+    args.push(path.to_string());
+    args
 }
 
 /// Reveal a local file without opening it or changing document/Recent state. The file manager call
@@ -152,6 +168,37 @@ impl crate::PdfCraftApp {
                 }
             }
             Action::Rename(id) => self.start_rename(ctx, id),
+            Action::NewWindow(tab) => {
+                if let Some(i) = self.tab_with_key(tab) {
+                    self.move_to_new_window(i);
+                }
+            }
+        }
+    }
+
+    /// Reopens tab `index`'s document in a window of its own (`pdfcraft --new-window`), at the page and zoom it shows,
+    /// and closes the tab here. The new window reads the file from disk, so a document that has no file or has unsaved
+    /// work stays where it is, and the notice says why. The browser has no second window to open.
+    pub(crate) fn move_to_new_window(&mut self, index: usize) {
+        let Some(view) = self.views.get(index) else { return };
+        let (page, zoom) = (view.current(), (view.view.fit == crate::canvas::Fit::None).then_some(view.view.zoom));
+        let path = self.session.get(view.id).and_then(|d| d.path.clone());
+        let Some(path) = path.filter(|_| !self.has_unsaved_work(index)) else {
+            self.notify(tl!("Save the document before moving it to a new window.").to_string());
+            return;
+        };
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let spawned = std::env::current_exe().and_then(|exe| std::process::Command::new(exe).args(new_window_args(&path, page, zoom)).spawn());
+            match spawned {
+                Ok(_) => self.close_tab(index),
+                Err(e) => self.notify_error(crate::i18n::fmt(tl!("Couldn't open a new window: {error}"), &[("error", &e.to_string())])),
+            }
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = (path, page, zoom);
+            self.notify_error(tl!("The browser can't open a second window.").to_string());
         }
     }
 }
@@ -319,6 +366,40 @@ mod tests {
         jobs.run_all();
         h.run_steps(2);
         assert_eq!(posted(&h), 1, "the failure is shown as a notice");
+    }
+
+    /// The new window opens at the same page (1-based on the command line) and zoom, with the file last; a fit
+    /// passes no zoom, and a zoom that isn't a positive number is left out.
+    #[test]
+    fn a_moved_tab_opens_at_its_page_and_zoom() {
+        assert_eq!(new_window_args("/d/a.pdf", 0, None), ["--new-window", "--page", "1", "/d/a.pdf"]);
+        assert_eq!(new_window_args("/d/a.pdf", 4, Some(0.6425)), ["--new-window", "--page", "5", "--zoom", "64.25", "/d/a.pdf"]);
+        for bad in [f64::NAN, -1.0, 0.0, f64::INFINITY] {
+            assert!(!new_window_args("/a.pdf", 0, Some(bad)).contains(&"--zoom".to_string()), "{bad}");
+        }
+        assert_eq!(new_window_args("/a.pdf", usize::MAX, None)[2], usize::MAX.to_string());
+    }
+
+    /// A document with unsaved work, or with no file, stays in its tab (no window is started) and the notice says why.
+    #[test]
+    fn a_tab_with_unsaved_work_stays() {
+        let ctx = &egui::Context::default();
+        let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_eframe(|cc| {
+            crate::PdfCraftApp::install_runtime(&cc.egui_ctx);
+            let mut app = app();
+            app.open_bytes(ctx, "saved.pdf", Some("/tmp/saved.pdf".into()), PDF.to_vec()).unwrap();
+            app.open_bytes(ctx, "new.pdf", None, PDF.to_vec()).unwrap();
+            app
+        });
+        h.run_steps(4);
+        let (saved, saved_tab, new_tab) = (h.state().views[0].id, h.state().views[0].view_key(), h.state().views[1].view_key());
+        h.state_mut().session.apply(saved, pdfcraft_engine::Edit::InsertBlankPage { at: 0, width: 300.0, height: 400.0 }).unwrap();
+        for tab in [saved_tab, new_tab] {
+            h.state_mut().tab_action(&egui::Context::default(), Action::NewWindow(tab));
+            h.run_steps(2);
+        }
+        assert_eq!(h.state().views.len(), 2, "both tabs stay");
+        assert_eq!(crate::notices::posted(&h.ctx).len(), 2, "each says why");
     }
 
     #[test]

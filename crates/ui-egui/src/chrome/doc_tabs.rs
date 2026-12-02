@@ -65,6 +65,9 @@ pub(crate) fn strip(app: &mut PdfCraftApp, ui: &mut egui::Ui, place: Place) {
             .takes_drop(DropKind::new(DropPlace::Between, |_: &ListDrag<StripTab>, _| true))
             .can_close(move |key: &StripTab| entries_ref.iter().any(|entry| &entry.key == key && entry.closable))
             .reorder(ReorderRule::new())
+            // A tab dragged out of the window and let go there moves to a window of its own (`torn_off` below); a drop
+            // on the page area still goes to split view, which takes it first.
+            .tear_off()
             .drag_badge(false)
             .can_drag(|key: &StripTab| matches!(key, StripTab::View(_)))
             .accepts(move |drag: &ListDrag<StripTab>, _, insert| {
@@ -385,6 +388,18 @@ fn handle_strip_output(app: &mut PdfCraftApp, ui: &egui::Ui, place: Place, entri
         select_strip_tab(app, picked);
     }
 
+    // Let go outside the window: each dragged tab moves to a window of its own. Inside the window, where no strip or
+    // pane took it, nothing happens.
+    if let Some(torn) = output.torn_off
+        && !ui.ctx().content_rect().contains(torn.pointer)
+    {
+        for key in torn.keys {
+            if let StripTab::View(key) = key {
+                app.tab_action(ui.ctx(), Action::NewWindow(key));
+            }
+        }
+    }
+
     for closed in output.closed {
         match closed {
             StripTab::View(key) => app.tab_action(ui.ctx(), Action::Close(key)),
@@ -537,6 +552,9 @@ fn show_tab_context_menu(app: &mut PdfCraftApp, ui: &mut egui::Ui, place: Place,
         }
         if MenuItem::new(tl!("Split down").to_string()).show(ui).ran {
             chosen = Some(Action::Split { tab, down: true });
+        }
+        if MenuItem::new(tl!("Move to New Window").to_string()).enabled(cfg!(not(target_arch = "wasm32")) && path.is_some()).show(ui).ran {
+            chosen = Some(Action::NewWindow(tab));
         }
         ui.separator();
         if MenuItem::new(reveal_label.clone()).enabled(CAN_REVEAL && path.is_some()).show(ui).ran

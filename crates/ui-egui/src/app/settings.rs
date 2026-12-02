@@ -32,6 +32,8 @@ pub struct Layout {
     pub pinned_tools: Option<Vec<String>>,
     pub theme: Option<ModeChoice>,
     pub scroll_speed: Option<crate::scroll_speed::ScrollSpeed>,
+    /// View ▸ Floating navigation bar and the bar's place, size and orientation.
+    pub float_nav: Option<crate::float_nav::FloatNav>,
     pub invert_middle_drag: Option<bool>,
     pub animation_effects: Option<MotionChoice>,
     pub default_mode: Option<crate::Mode>,
@@ -618,6 +620,8 @@ pub fn import_json(text: &str) -> (PdfCraftSettings, Vec<SectionError>) {
             pinned_tools: r.list("pinned_tools"),
             theme,
             scroll_speed: r.typed("scroll_speed"),
+            // The older settings file of a build with the floating bar kept it under this key too.
+            float_nav: r.typed("float_nav"),
             invert_middle_drag: r.bool("invert_middle_drag"),
             animation_effects,
             default_mode: r.typed("default_mode"),

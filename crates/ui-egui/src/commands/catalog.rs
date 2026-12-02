@@ -30,6 +30,8 @@ const CATALOG_ONLY: &[(&str, &str, &str)] = &[
     ("view.rail.left", "Dock navigation rail on Left", "panel-left"),
     ("view.rail.right", "Dock navigation rail on Right", "panel-right"),
     ("view.fit_toggle", "Toggle fit", "scan"),
+    // The bar over the page area with the rail's zoom, page and rotation commands (`float_nav`).
+    ("view.float_nav", "Floating navigation bar", "navigation"),
     ("bookmark.paste", "Paste bookmarks", "clipboard-paste"),
     ("bookmark.expand_all", "Expand all bookmarks", "chevrons-down"),
     ("bookmark.collapse_all", "Collapse all bookmarks", "chevrons-up"),
@@ -59,6 +61,7 @@ fn kind_of(id: &str) -> CommandKind {
         | "view.full_screen_with_menu_bar"
         | "view.read_mode"
         | "view.rulers"
+        | "view.float_nav"
         | "view.side_panel"
         | "view.tools_pane"
         | "view.split" => CommandKind::Toggle,
@@ -233,6 +236,8 @@ fn enabled(app: &PdfCraftApp, ctx: &egui::Context, command: &CommandRef) -> bool
         SELECT_ALL | DELETE => has_doc || app.combine_showing() && !app.combine_draft.is_empty(),
         id if id.starts_with("view.zoom.") || id.starts_with("view.rotate.") => has_doc,
         PANEL => menus::panel(command).is_some(),
+        // The bar's own switch, with or without a document.
+        "view.float_nav" => true,
         id => enabled_id(id),
     }
 }
@@ -250,6 +255,7 @@ fn checked(app: &PdfCraftApp, command: &CommandRef) -> Option<bool> {
         "view.full_screen_with_menu_bar" => app.screen_mode == craft::ui::shell::ScreenMode::FullScreenWithMenuBar,
         "view.read_mode" => app.mode == Mode::Read,
         "view.rulers" => app.show_rulers,
+        "view.float_nav" => app.float_nav.enabled,
         "view.side_panel" => app.right().is_some(),
         "view.tools_pane" => app.left_open(),
         "view.split" => app.panes.split.is_some(),

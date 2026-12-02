@@ -173,6 +173,12 @@ pub struct DocView {
     /// The navigation options `momentary` was made with: its Hand and Zoom tools keep them, so a change of the user's
     /// options makes it again.
     momentary_options: NavigationOptions,
+    /// How far a pan carried the pages past what the page view can scroll, in points: a page smaller than the window,
+    /// or one already at its edge, still follows the Hand and the middle button ([`pan_past`]). The page view is
+    /// drawn in the page area moved by it. Zero is the page view's own placement.
+    pub(crate) pan: egui::Vec2,
+    /// The fit and rotation the pan was made under: a new one puts the pages back in place.
+    pan_basis: Option<(Fit, u16)>,
     /// Each page's picture revision, which the page source stamps its renders with.
     pub(crate) revisions: PageRevisions,
     /// Pages the renderer could not draw or cut at its limits, written by the render jobs.
@@ -605,6 +611,8 @@ impl DocView {
             session: PageSession::new(info, highlight_fields),
             momentary: Momentary::new(NavigationOptions::default()),
             momentary_options: NavigationOptions::default(),
+            pan: egui::Vec2::ZERO,
+            pan_basis: None,
             revisions: PageRevisions::default(),
             reports: RenderReports::default(),
             textures: TextureStatistics::default(),
@@ -1633,6 +1641,57 @@ fn text_demand(view: &DocView, visible: std::ops::Range<usize>, hand: bool) -> (
     (visible, rest)
 }
 
+/// Points of the pages a pan always leaves in the page area, on each axis.
+const PAN_KEEP: f32 = 48.0;
+
+/// The rect around `rects`, `None` for none or for a non-finite one.
+fn pages_union(rects: impl IntoIterator<Item = Rect>) -> Option<Rect> {
+    rects.into_iter().reduce(Rect::union).filter(|r| r.is_finite() && r.is_positive())
+}
+
+/// How far the pointer moved this pass in a pan the pages should follow: a drag begun in `area` with the Hand
+/// (`hand`, or Space held) or, off Linux where it auto-scrolls instead, the middle button (the other way with
+/// `invert_middle`).
+fn pan_gesture(ui: &egui::Ui, area: Rect, hand: bool, invert_middle: bool) -> Option<egui::Vec2> {
+    ui.input(|i| {
+        let delta = i.pointer.delta();
+        if delta == egui::Vec2::ZERO || !delta.is_finite() || !i.pointer.press_origin().is_some_and(|p| area.contains(p)) {
+            return None;
+        }
+        if i.pointer.primary_down() && (hand || i.key_down(egui::Key::Space)) {
+            Some(delta)
+        } else if !cfg!(target_os = "linux") && i.pointer.middle_down() {
+            Some(if invert_middle { -delta } else { delta })
+        } else {
+            None
+        }
+    })
+}
+
+/// The pan after a drag that moved the pointer by `moved` while the page view itself moved the pages by `followed`:
+/// what the view did not follow (it had nothing left to scroll) adds to the pan. A part under half a point is the
+/// view's own rounding, not a pan.
+fn pan_past(pan: egui::Vec2, moved: egui::Vec2, followed: egui::Vec2) -> egui::Vec2 {
+    let left = moved - followed;
+    let left = egui::vec2(if left.x.abs() < 0.5 { 0.0 } else { left.x }, if left.y.abs() < 0.5 { 0.0 } else { left.y });
+    let next = pan + left;
+    if next.is_finite() { next } else { pan }
+}
+
+/// `pan` limited so at least [`PAN_KEEP`] points of `pages` (where the page view places them, before the pan) stay in
+/// `area` on each axis. No pan is always allowed, however far the pages reach. Non-finite input gives no pan.
+fn clamp_pan(pan: egui::Vec2, pages: Rect, area: Rect) -> egui::Vec2 {
+    if !(pan.is_finite() && pages.is_finite() && area.is_finite()) {
+        return egui::Vec2::ZERO;
+    }
+    let axis = |pan: f32, lo_edge: f32, hi_edge: f32, area_lo: f32, area_hi: f32| {
+        let lo = (area_lo + PAN_KEEP - hi_edge).min(0.0);
+        let hi = (area_hi - PAN_KEEP - lo_edge).max(0.0);
+        pan.clamp(lo, hi)
+    };
+    egui::vec2(axis(pan.x, pages.min.x, pages.max.x, area.min.x, area.max.x), axis(pan.y, pages.min.y, pages.max.y, area.min.y, area.max.y))
+}
+
 /// Draws the document tab at `index` in the room left in `ui`: [`document_area_at`] with the available rect.
 pub fn document_area(app: &mut PdfCraftApp, index: usize, ui: &mut egui::Ui) {
     let rect = ui.available_rect_before_wrap();
@@ -1726,6 +1785,8 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
     let table_preview = crate::field_table_ui::preview(&mut app.dialogs, doc_id);
     // Full screen shows the pages on black, as production does.
     let surround = if app.full_screen_document() { PasteboardColor::Black } else { PasteboardColor::Default };
+    let black_surround = app.full_screen_document();
+    let invert_middle = app.invert_middle_drag;
     let view = &mut app.views[index];
     // PLAN: assumed `page_tools::seen_tool(&PageSession, QuickTool) -> QuickTool`, the placing rule `page_tool`
     // applies (copied comments on the pointer make the page see Select), so the parts gate on the same tool.
@@ -1783,6 +1844,15 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
         _ => None,
     };
     let view_key = view.view_key();
+    // The pan past the page view's scroll range: a new fit or rotation puts the pages back where the view places them.
+    let basis = (view.view.fit, view.view.rotation);
+    if view.pan_basis != Some(basis) {
+        view.pan = egui::Vec2::ZERO;
+        view.pan_basis = Some(basis);
+    }
+    let pan = view.pan;
+    let pages_before = pages_union(view.visible_page_rects().into_iter().map(|(_, r)| r));
+    let pan_by = pan_gesture(ui, rect, tool == QuickTool::Hand, invert_middle);
     let DocView { view: state, session, momentary, revisions, reports, page_sizes, .. } = &mut *view;
     let tools = page_tools::PageToolCx {
         doc,
@@ -1858,8 +1928,17 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
     // A modal over the pages blocks the canvas's keys and presses in the framework, so the view needs no gate here.
     // Scope each tab's PageView by its view key so per-canvas gestures (like middle-button autoscroll) stay tab-local.
     let mut callbacks = PageCallbacks { session, momentary, cx: &cx, out: &mut body_out, parts: None, field_arrived: false };
+    // Panned: the page view is drawn in the page area moved by the pan, kept to the page area, and the strip it leaves
+    // bare is the pasteboard.
+    let shown_rect = rect.translate(pan);
+    if pan != egui::Vec2::ZERO {
+        let [r, g, b, a] = craft::ui::runtime::env::Env::of(ui).tokens.color.surface.canvas.0;
+        let fill = if black_surround { Color32::BLACK } else { Color32::from_rgba_unmultiplied(r, g, b, a) };
+        ui.painter_at(rect).rect_filled(rect, 0.0, fill);
+    }
     let out = ui
         .push_id(view_key, |ui| {
+            ui.shrink_clip_rect(rect);
             PageView::new(tl!("Pages"), &source, state, DataColor::new(paper))
                 .pixel_aligned_pages()
                 .turn_per_line_event(cfg!(target_os = "windows"))
@@ -1870,9 +1949,23 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
                 // Production's Go To: the page gap above the page's top.
                 .go_to_place(GoToPlace::GapAbove)
                 .fill_screen(fill_screen)
-                .show_at_with(ui, rect, &mut callbacks, page_before, page_body)
+                .show_at_with(ui, shown_rect, &mut callbacks, page_before, page_body)
         })
         .inner;
+    // What of a Hand or middle-button drag the page view did not follow (nothing left to scroll) moves the pages.
+    let pages_now = pages_union(out.pages.iter().map(|p| p.rect));
+    if let Some(pages) = pages_now {
+        let mut next = pan;
+        if let (Some(moved), Some(before)) = (pan_by, pages_before) {
+            next = pan_past(pan, moved, pages.min - before.min);
+        }
+        // Kept in reach on every pass, so a smaller window or a page turn never leaves the pages out of sight.
+        let next = clamp_pan(next, pages.translate(-pan), rect);
+        if next != view.pan {
+            view.pan = next;
+            ui.ctx().request_repaint();
+        }
+    }
     // A primary click on the unclaimed pasteboard gives the reader its keyboard back. In
     // particular, a focused zoom editor must not keep the arrow keys after the reader clicks
     // beside a page. Canvas controls and page parts handle their own focus and are excluded.
@@ -2088,6 +2181,9 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
     }
     let tool = finish_sign_requests(app, ui.ctx(), index, tool, body_out.area_choice);
     app.quick_tool = tool;
+    // The floating navigation bar, over the page area below the notice bars.
+    let page_area = Rect::from_min_max(egui::pos2(rect.min.x, (rect.min.y + app.notice_inset).min(rect.max.y)), rect.max);
+    crate::float_nav::show(app, index, page_area, ui);
     let requests = FrameRequests {
         open_props,
         field_props,

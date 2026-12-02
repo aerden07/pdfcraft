@@ -46,6 +46,7 @@ mod export;
 mod field_triggers;
 mod fill_sign;
 mod find_replace;
+mod float_nav;
 mod folders;
 mod fonts;
 mod forms;

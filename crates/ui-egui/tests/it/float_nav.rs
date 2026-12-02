@@ -80,3 +80,47 @@ fn the_bar_folds_and_turns_off() {
     h.run_steps(3);
     assert!(h.query_by_label("Rotate view counterclockwise").is_some(), "on again: the whole bar, not the folded button");
 }
+
+/// Drags the pointer from `from` by `by` with the primary button, in steps, as a hand would.
+fn drag(h: &mut Harness<'static, PdfCraftApp>, from: egui::Pos2, by: Vec2) {
+    use egui::{Event, Modifiers, PointerButton};
+    h.event(Event::PointerMoved(from));
+    h.event(Event::PointerButton { pos: from, button: PointerButton::Primary, pressed: true, modifiers: Modifiers::NONE });
+    h.run_steps(1);
+    for k in 1..=10 {
+        h.event(Event::PointerMoved(from + by * (k as f32 / 10.0)));
+        h.run_steps(1);
+    }
+    h.event(Event::PointerButton { pos: from + by, button: PointerButton::Primary, pressed: false, modifiers: Modifiers::NONE });
+    h.run_steps(3);
+}
+
+/// The first page's rect on screen.
+fn first_page(h: &Harness<'static, PdfCraftApp>) -> Rect {
+    h.state().views[0].visible_page_rects().first().map_or(Rect::NOTHING, |(_, r)| *r)
+}
+
+/// Zoomed out until the page is smaller than the window, the Hand still moves it; however far it is dragged, some of
+/// it stays in sight; a fit puts it back.
+#[test]
+fn a_page_smaller_than_the_window_still_pans() {
+    let mut h = harness();
+    h.state_mut().set_option(&egui::Context::default(), "zoom", "30").unwrap();
+    h.run_steps(6);
+    h.state_mut().quick_tool = pdfcraft_ui_egui::QuickTool::Hand;
+    h.state_mut().float_nav.enabled = false;
+    h.run_steps(2);
+    let before = first_page(&h);
+    let area = h.state().views[0].viewport_rect();
+    assert!(before.width() < area.width() / 2.0, "the page fits with room to spare: {before:?} in {area:?}");
+    drag(&mut h, before.center(), egui::vec2(-200.0, 60.0));
+    let after = first_page(&h);
+    let moved = after.center() - before.center();
+    assert!(moved.x < -150.0, "the page followed the hand left: {moved:?}");
+    drag(&mut h, after.center(), egui::vec2(-5000.0, 0.0));
+    let far = first_page(&h);
+    assert!(far.right() > area.left() + 20.0, "some of the page stays in sight: {far:?} in {area:?}");
+    h.state_mut().execute(&egui::Context::default(), "view.zoom.fit_width");
+    h.run_steps(6);
+    assert_eq!(h.state().views[0].pan, Vec2::ZERO, "a fit puts it back");
+}

@@ -176,7 +176,7 @@ pub struct DocView {
     /// How far a pan carried the pages past what the page view can scroll, in points: a page smaller than the window,
     /// or one already at its edge, still follows the Hand and the middle button ([`pan_past`]). The page view is
     /// drawn in the page area moved by it. Zero is the page view's own placement.
-    pub(crate) pan: egui::Vec2,
+    pub pan: egui::Vec2,
     /// The fit and rotation the pan was made under: a new one puts the pages back in place.
     pan_basis: Option<(Fit, u16)>,
     /// Each page's picture revision, which the page source stamps its renders with.
